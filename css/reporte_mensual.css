@@ -1,0 +1,591 @@
+/* =====================================================================
+   REPORTE MENSUAL (dashboard.html)
+   ===================================================================== */
+
+/* Color por significado: azul = venta · azul = productos/marca · verde = ganancia · rojo = baja · gris = contexto
+   Propiedades: paleta categórica en orden fijo, validada para daltonismo. */
+:root {
+    --dash-venta: #2a78d6;
+    --dash-producto: #2563eb;
+    --dash-ganancia: #008300;
+    --dash-neutro: #7c8591;
+    --dash-mas: #0ca30c;
+    --dash-menos: #d03b3b;
+    --dash-promedio: #64748b;
+    --dash-aviso: #1e40af;
+    --dash-aviso-tint: #dbeafe;
+    --cat-1: #2a78d6; --cat-2: #64748b; --cat-3: #1baf7a;
+    --cat-4: #0891b2; --cat-5: #e87ba4; --cat-6: #6250d6;
+}
+
+html[data-bs-theme="dark"] {
+    --dash-venta: #3987e5;
+    --dash-producto: #93c5fd;
+    --dash-ganancia: #2ea043;
+    --dash-neutro: #8b939e;
+    --dash-mas: #0ca30c;
+    --dash-menos: #e5534b;
+    --dash-promedio: #94a3b8;
+    --dash-aviso: #93c5fd;
+    --dash-aviso-tint: #1e3a8a;
+    --cat-1: #3987e5; --cat-2: #94a3b8; --cat-3: #199e70;
+    --cat-4: #22b8cf; --cat-5: #d55181; --cat-6: #9085e9;
+}
+
+body {
+    margin: 0;
+    background: var(--app-bg);
+    color: var(--app-ink);
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: -0.02em;
+    -webkit-font-smoothing: antialiased;
+}
+
+.pagina { width: min(1200px, 100%); margin: 0 auto; padding: 32px 24px 64px; }
+
+.intro h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.05em; }
+.intro p { margin: 4px 0 0; font-size: 14px; color: var(--app-muted); letter-spacing: -0.014em; }
+
+/* Indicadores */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 20px 0 12px; }
+
+.kpi {
+    padding: 20px;
+    border-radius: 28px;
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-card);
+    min-width: 0;
+}
+
+.kpi-etiqueta { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--app-muted); }
+.kpi-icono {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    font-size: 16px;
+}
+
+.kpi-icono.azul { background: var(--app-info-tint); color: var(--app-info-ink); }
+.kpi-icono.verde { background: var(--app-ok-tint); color: var(--app-ok-ink); }
+.kpi-icono.rojo { background: var(--app-peligro-tint); color: var(--app-peligro-ink); }
+
+/* Cambio frente a los 30 días anteriores: flecha + texto, nunca solo color */
+.kpi-delta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 8px; font-size: 12px; color: var(--app-muted); }
+
+.delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.delta.sube { background: var(--app-ok-tint); color: var(--app-ok-ink); }
+.delta.baja { background: var(--app-peligro-tint); color: var(--app-peligro-ink); }
+.delta.igual { background: var(--app-bg); color: var(--app-muted); }
+.kpi-valor { margin-top: 8px; font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kpi-sub { margin-top: 4px; font-size: 13px; color: var(--app-muted); letter-spacing: -0.014em; }
+
+/* Paneles */
+.rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+
+.panel {
+    margin-top: 12px;
+    padding: 20px;
+    border-radius: 28px;
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-card);
+    min-width: 0;
+}
+
+.rejilla .panel { margin-top: 0; }
+
+.panel-cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.panel-cabecera h3 { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -0.031em; }
+.panel-cabecera p { margin: 2px 0 0; font-size: 13px; color: var(--app-muted); }
+
+.estado-vacio { padding: 32px 8px; color: var(--app-muted); font-size: 14px; text-align: center; }
+
+/* Gráfico de barras verticales */
+.grafico { position: relative; height: 200px; margin-left: 52px; }
+
+.grafico-guia {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-top: 1px solid var(--app-border);
+}
+
+.grafico-guia span {
+    position: absolute;
+    top: -8px;
+    right: calc(100% + 8px);
+    font-size: 12px;
+    color: var(--app-muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.grafico-barras { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+
+.barra-col { position: relative; display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; }
+
+#graficoDias { --barra: var(--dash-venta); }
+#graficoSemana { --barra: var(--dash-neutro); }
+#graficoMeses { --barra: var(--dash-ganancia); }
+
+.barra {
+    width: 100%;
+    min-height: 0;
+    border-radius: 4px 4px 0 0;
+    background: var(--barra);
+    outline-offset: 2px;
+    cursor: default;
+}
+
+.barra.cero { background: transparent; }
+.barra.mas { background: var(--dash-mas); }
+.barra.menos { background: var(--dash-menos); }
+
+/* Mes en curso: rayado, porque todavía no termina */
+.barra.en-curso {
+    background: repeating-linear-gradient(135deg, var(--barra) 0 6px,
+        color-mix(in srgb, var(--barra) 45%, var(--app-surface)) 6px 10px);
+}
+.barra-col:hover .barra:not(.cero),
+.barra:focus-visible { filter: brightness(1.12); }
+
+.barra-valor {
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.grafico-promedio {
+    position: absolute;
+    right: 0;
+    left: 0;
+    border-top: 2px dashed var(--dash-promedio);
+    pointer-events: none;
+}
+
+.grafico-promedio span {
+    position: absolute;
+    right: 0;
+    bottom: 4px;
+    padding: 0 6px;
+    border-radius: 9999px;
+    background: var(--app-surface);
+    color: var(--app-ink);
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.eje-x { display: flex; gap: 2px; margin: 8px 0 0 52px; }
+.eje-x span { flex: 1 1 0; min-width: 0; font-size: 12px; color: var(--app-muted); text-align: center; white-space: nowrap; overflow: visible; }
+
+.marca-dia { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; line-height: 1.2; white-space: normal; }
+.marca-dia.mas { color: var(--app-ok-ink); }
+.marca-dia.menos { color: var(--app-peligro-ink); }
+.marca-dia.curso { color: var(--app-muted); font-weight: 500; }
+
+.panel-cabecera h3 i { margin-right: 8px; }
+.icono-venta { color: var(--app-info-ink); }
+.icono-producto { color: var(--app-brand-ink); }
+.icono-ganancia { color: var(--app-ok-ink); }
+.icono-aviso { color: var(--dash-aviso); }
+
+/* Productos más vendidos: barras horizontales */
+.top-lista { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.top-fila { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; }
+.top-puesto { font-size: 14px; font-weight: 600; color: var(--app-muted); font-variant-numeric: tabular-nums; }
+.top-texto { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.top-nombre { font-weight: 600; overflow-wrap: anywhere; }
+.top-cantidad { flex-shrink: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.top-pista { height: 10px; margin-top: 6px; border-radius: 9999px; background: var(--app-bg); overflow: hidden; }
+.top-relleno { height: 100%; border-radius: 9999px; background: var(--dash-producto); }
+.top-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 4px; font-size: 12px; color: var(--app-muted); }
+
+/* Venta por propiedad: una barra repartida + leyenda con valores */
+.reparto { display: flex; gap: 2px; height: 20px; margin-bottom: 18px; }
+.segmento { min-width: 4px; height: 100%; outline-offset: 2px; }
+.segmento:first-child { border-radius: 9999px 0 0 9999px; }
+.segmento:last-child { border-radius: 0 9999px 9999px 0; }
+.segmento:only-child { border-radius: 9999px; }
+.segmento:hover, .segmento:focus-visible { filter: brightness(1.12); }
+
+.leyenda { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.leyenda-fila { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; font-size: 14px; }
+.leyenda-color { width: 12px; height: 12px; border-radius: 9999px; }
+.leyenda-nombre { font-weight: 600; overflow-wrap: anywhere; }
+.leyenda-valor { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.leyenda-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--app-border);
+    font-size: 14px;
+    color: var(--app-muted);
+}
+.leyenda-total strong { color: var(--app-ink); font-variant-numeric: tabular-nums; }
+.leyenda-sub { grid-column: 2 / 4; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12px; color: var(--app-muted); }
+
+/* Productos sin ventas */
+.contador {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 9999px;
+    background: var(--dash-aviso-tint);
+    color: var(--dash-aviso);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.sin-lista { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.sin-fila { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 12px; align-items: center; }
+.sin-foto {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--app-bg);
+    color: var(--app-muted);
+    overflow: hidden;
+}
+.sin-foto img { width: 100%; height: 100%; object-fit: cover; }
+.sin-nombre { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.sin-sub { font-size: 12px; color: var(--app-muted); }
+.sin-sub strong { color: var(--dash-aviso); font-weight: 600; }
+
+/* Filtros del gráfico por mes: propiedad + tipo de ganancia */
+.filtros-meses { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+.filtro-propiedad {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+}
+.filtro-propiedad[hidden] { display: none; }
+.filtro-propiedad .bi { position: absolute; left: 14px; color: var(--app-muted); pointer-events: none; }
+.filtro-propiedad select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 6px 36px 6px 38px;
+    border: 1px solid var(--app-field-border);
+    border-radius: 9999px;
+    background-color: var(--app-input);
+    color: var(--app-ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+.filtro-propiedad select:focus { outline: none; border-color: var(--app-brand); box-shadow: var(--app-ring); }
+
+/* Interruptor ganancia estimada / neta */
+.selector-ganancia { display: inline-flex; flex-shrink: 0; padding: 4px; border-radius: 9999px; background: var(--app-bg); }
+
+.selector-ganancia button {
+    min-height: 36px;
+    padding: 4px 14px;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--app-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.selector-ganancia button[aria-pressed="true"] { background: var(--app-surface); color: var(--app-ink); box-shadow: var(--app-shadow-sm); }
+
+/* Tabla de datos (accesible) */
+.ver-datos { margin-top: 16px; font-size: 13px; }
+.ver-datos summary { color: var(--app-info-ink); font-weight: 600; cursor: pointer; }
+.ver-datos table { width: 100%; margin-top: 8px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.ver-datos th, .ver-datos td { padding: 6px 8px; border-bottom: 1px solid var(--app-border); text-align: left; }
+.ver-datos td:last-child, .ver-datos th:last-child { text-align: right; }
+
+/* Tooltip */
+.tooltip-dash {
+    position: fixed;
+    z-index: 1500;
+    max-width: 240px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: var(--app-ink);
+    color: var(--app-surface);
+    font-size: 13px;
+    line-height: 1.35;
+    box-shadow: var(--app-shadow-lg);
+    pointer-events: none;
+    transform: translate(-50%, calc(-100% - 10px));
+}
+
+.tooltip-dash strong { display: block; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1099.98px) {
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 899.98px) {
+    .rejilla { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 599.98px) {
+    .pagina { padding: 20px 16px 48px; }
+    .kpis { gap: 8px; }
+    .kpi { padding: 16px; border-radius: 24px; }
+    .kpi-etiqueta { align-items: flex-start; flex-direction: column; gap: 6px; font-size: 13px; }
+    .kpi-valor { font-size: 20px; }
+    .panel { padding: 16px; }
+    .panel-cabecera { flex-direction: column; }
+    .grafico, .eje-x { margin-left: 44px; }
+    #graficoSemana .barra-valor { font-size: 11px; letter-spacing: -0.03em; }
+}
+.panel .boton-mas { width: 100%; margin-top: 14px; }
+
+/* =====================================================================
+   REPORTE MENSUAL · filtros, frases, avance del mes, mapa de calor,
+   productos (ABC / margen), meses apilados, compartir
+   ===================================================================== */
+
+/* Barra de filtros fija bajo la cabecera */
+.filtros-barra {
+    position: sticky;
+    top: var(--alto-cabecera, 76px);
+    z-index: 50;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin: 16px -8px 0;
+    padding: 10px 8px;
+    border-radius: 20px;
+    /* Fondo sólido: el desenfoque hacía que el desplazamiento fuera a saltos en celulares modestos */
+    background: var(--app-bg);
+    box-shadow: 0 6px 12px -10px rgba(0, 0, 0, .25);
+}
+
+.periodos { display: flex; gap: 4px; padding: 4px; overflow-x: auto; border-radius: 9999px; background: var(--app-surface); box-shadow: var(--app-shadow-sm); scrollbar-width: none; }
+.periodos::-webkit-scrollbar { display: none; }
+.periodos button {
+    flex: none;
+    min-height: 36px;
+    padding: 4px 14px;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--app-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.periodos button[aria-pressed="true"] { background: var(--dash-venta); color: #ffffff; }
+.periodos button:focus-visible { outline: 2px solid var(--app-info); outline-offset: 1px; }
+
+.rango-fechas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rango-fechas[hidden] { display: none; }
+.rango-fechas input {
+    min-height: 40px;
+    padding: 4px 12px;
+    border: 1px solid var(--app-field-border);
+    border-radius: 9999px;
+    background: var(--app-input);
+    color: var(--app-ink);
+    font-family: inherit;
+    font-size: 14px;
+}
+.rango-fechas span { font-size: 13px; color: var(--app-muted); }
+
+.filtros-barra .filtro-propiedad select { min-height: 44px; }
+
+.interruptor-comparar { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 0 auto; font-size: 13px; font-weight: 600; color: var(--app-muted); cursor: pointer; white-space: nowrap; }
+.interruptor-comparar .form-check-input { width: 2.4em; height: 1.3em; margin: 0; cursor: pointer; }
+.interruptor-comparar .form-check-input:checked { border-color: var(--dash-venta); background-color: var(--dash-venta); }
+
+.intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.filtro-activo { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 2px 4px 2px 12px; border-radius: 9999px; background: var(--app-info-tint); color: var(--app-info-ink); font-size: 13px; font-weight: 600; }
+.filtro-activo[hidden] { display: none; }
+.filtro-activo button { display: grid; place-items: center; width: 28px; height: 28px; border: 0; border-radius: 9999px; background: transparent; color: inherit; cursor: pointer; }
+.filtro-activo button:hover { background: rgba(0, 0, 0, .08); }
+
+/* Frases automáticas */
+.frases { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.frases:empty { display: none; }
+.frase { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 18px; background: var(--app-surface); box-shadow: var(--app-shadow-sm); font-size: 14px; line-height: 1.4; }
+.frase .bi { flex: none; margin-top: 1px; font-size: 16px; }
+.frase.buena .bi { color: var(--app-ok-ink); }
+.frase.mala .bi { color: var(--app-peligro-ink); }
+.frase.dato .bi { color: var(--app-info-ink); }
+.frase.aviso .bi { color: var(--dash-aviso); }
+.frase strong { font-variant-numeric: tabular-nums; }
+
+/* Indicadores: 5 (o 6) tarjetas que se acomodan */
+.kpis { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.kpi-icono.naranja { background: var(--app-brand-tint); color: var(--app-brand-ink); }
+.kpi-icono.gris { background: var(--app-bg); color: var(--app-muted); }
+.kpi-detalle { display: grid; gap: 2px; margin-top: 6px; font-size: 12px; color: var(--app-muted); }
+.kpi-detalle span { display: flex; justify-content: space-between; gap: 8px; }
+.kpi-detalle strong { color: var(--app-ink); font-variant-numeric: tabular-nums; }
+
+/* Avance del mes: acumulado, proyección y meta */
+.avance-texto { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.avance-dato { padding: 12px 14px; border-radius: 16px; background: var(--app-bg); }
+.avance-dato span { display: block; font-size: 12px; color: var(--app-muted); }
+.avance-dato strong { display: block; margin-top: 2px; font-size: 18px; font-variant-numeric: tabular-nums; }
+.avance-dato small { display: block; font-size: 12px; color: var(--app-muted); }
+.meta-barra { position: relative; height: 12px; margin: 4px 0 16px; border-radius: 9999px; background: var(--app-bg); overflow: hidden; }
+.meta-relleno { height: 100%; border-radius: 9999px; background: var(--dash-ganancia); }
+.meta-proyeccion { position: absolute; top: 0; bottom: 0; border-radius: 9999px; background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--dash-ganancia) 45%, transparent) 0 5px, transparent 5px 9px); }
+.grafico-linea { position: relative; height: 220px; margin-left: 52px; }
+.grafico-linea svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.grafico-linea .l-real { fill: none; stroke: var(--dash-venta); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+.grafico-linea .l-proyeccion { fill: none; stroke: var(--dash-venta); stroke-width: 2; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; opacity: .8; }
+.grafico-linea .l-anterior { fill: none; stroke: var(--dash-neutro); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.grafico-linea .l-meta { fill: none; stroke: var(--dash-ganancia); stroke-width: 2; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+.grafico-linea .area-real { fill: color-mix(in srgb, var(--dash-venta) 14%, transparent); }
+.linea-etiqueta { position: absolute; right: 0; transform: translateY(-120%); padding: 0 6px; border-radius: 9999px; background: var(--app-surface); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.linea-etiqueta.meta { color: var(--app-ok-ink); }
+.zonas { position: absolute; inset: 0; display: flex; }
+.zonas .punto { flex: 1 1 0; outline-offset: -2px; }
+.zonas .punto:hover, .zonas .punto:focus-visible { background: color-mix(in srgb, var(--dash-venta) 8%, transparent); }
+.leyenda-lineas { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0 52px; font-size: 12px; color: var(--app-muted); }
+.leyenda-lineas span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda-lineas i { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid var(--dash-venta); }
+.leyenda-lineas .proy i { border-top-style: dashed; }
+.leyenda-lineas .ant i { border-top-color: var(--dash-neutro); }
+.leyenda-lineas .meta i { border-top: 2px dotted var(--dash-ganancia); }
+.boton-meta { flex: none; }
+
+/* Selector de métrica / pestañas dentro de un panel */
+.selector-metrica { display: inline-flex; flex-shrink: 0; max-width: 100%; padding: 4px; overflow-x: auto; border-radius: 9999px; background: var(--app-bg); }
+.selector-metrica button { flex: none; min-height: 36px; padding: 4px 12px; border: 0; border-radius: 9999px; background: transparent; color: var(--app-muted); font-family: inherit; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.selector-metrica button[aria-pressed="true"], .selector-metrica button[aria-selected="true"] { background: var(--app-surface); color: var(--app-ink); box-shadow: var(--app-shadow-sm); }
+
+/* Referencia del período anterior en cada barra (marca gris) */
+.barra-ref { position: absolute; left: 12%; right: 12%; height: 0; border-top: 2px solid var(--dash-neutro); pointer-events: none; }
+.barra.enlace { cursor: pointer; }
+.pista { margin: 10px 0 0; font-size: 12px; color: var(--app-muted); }
+
+/* Mapa de calor día × hora */
+.calor { --celdas: 16; display: grid; grid-template-columns: 34px repeat(var(--celdas), minmax(0, 1fr)); gap: 3px; }
+.calor-dia, .calor-hora { font-size: 11px; color: var(--app-muted); font-variant-numeric: tabular-nums; }
+.calor-dia { display: flex; align-items: center; font-weight: 600; }
+.calor-hora { text-align: center; }
+.calor-celda { height: 30px; border-radius: 4px; background: var(--app-bg); outline-offset: 1px; }
+.calor-celda.con { cursor: default; }
+.calor-celda:hover, .calor-celda:focus-visible { outline: 2px solid var(--app-ink); }
+.calor-leyenda { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 12px; color: var(--app-muted); }
+.calor-escala { flex: 0 1 160px; height: 10px; border-radius: 9999px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--dash-venta) 12%, var(--app-surface)), var(--dash-venta)); }
+
+/* Productos: ABC y margen */
+.clase-abc { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+.clase-abc.a { background: var(--app-ok-tint); color: var(--app-ok-ink); }
+.clase-abc.b { background: var(--app-info-tint); color: var(--app-info-ink); }
+.clase-abc.c { background: var(--app-bg); color: var(--app-muted); }
+.abc-resumen { margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: var(--app-bg); font-size: 14px; }
+.top-relleno.venta { background: var(--dash-venta); }
+.top-relleno.ganancia { background: var(--dash-ganancia); }
+.top-relleno.poca { background: var(--dash-menos); }
+.margen-pct { font-weight: 700; }
+.margen-pct.poca { color: var(--app-peligro-ink); }
+.nota-pequena { margin: 12px 0 0; font-size: 12px; color: var(--app-muted); }
+
+/* Propiedades: tocar una fila filtra toda la vista */
+.leyenda-fila.filtrable { padding: 6px 8px; margin: -6px -8px; border-radius: 12px; cursor: pointer; }
+.leyenda-fila.filtrable:hover, .leyenda-fila.filtrable:focus-visible { background: var(--app-bg); outline: none; }
+.leyenda-fila.filtrable .leyenda-nombre::after { content: ' \203A'; color: var(--app-muted); }
+
+/* Meses apilados por propiedad */
+.barra-pila { display: flex; flex-direction: column-reverse; gap: 2px; width: 100%; outline-offset: 2px; }
+.barra-pila span { display: block; width: 100%; min-height: 2px; }
+.barra-pila span:last-child { border-radius: 4px 4px 0 0; }
+.barra-pila.en-curso { opacity: .75; }
+.leyenda-mini { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--app-muted); }
+.leyenda-mini li { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda-mini i { width: 10px; height: 10px; border-radius: 3px; }
+
+/* Panel plegable (Productos sin ventas en el celular) */
+.plegable > summary { list-style: none; cursor: pointer; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary .panel-cabecera { margin-bottom: 0; }
+.plegable[open] > summary .panel-cabecera { margin-bottom: 16px; }
+.plegable > summary .chevron { transition: transform .2s; color: var(--app-muted); }
+.plegable[open] > summary .chevron { transform: rotate(180deg); }
+
+/* Diálogo de meta */
+.dialogo-meta { width: min(460px, calc(100% - 24px)); padding: 0; border: 0; border-radius: 24px; background: var(--app-surface); color: var(--app-ink); box-shadow: var(--app-shadow-lg); }
+.dialogo-meta::backdrop { background: rgba(0, 0, 0, .45); }
+.dialogo-meta form { display: grid; gap: 14px; padding: 22px; }
+.dialogo-meta header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.dialogo-meta h3 { margin: 0; font-size: 19px; font-weight: 600; }
+.dialogo-meta p { margin: 2px 0 0; font-size: 13px; color: var(--app-muted); }
+.meta-campo { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; gap: 10px; }
+.meta-campo label { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.meta-campo input { width: 100%; min-width: 0; min-height: 44px; padding: 6px 14px; border: 1px solid var(--app-field-border); border-radius: 9999px; background: var(--app-input); color: var(--app-ink); font-family: inherit; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+.meta-props { display: grid; gap: 8px; padding-top: 10px; border-top: 1px solid var(--app-border); }
+.meta-props > p { margin: 0; }
+.meta-error { padding: 10px 14px; border-radius: 14px; background: var(--app-error-tint); color: var(--app-error-ink); font-size: 14px; }
+.meta-pie { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+
+/* Tarjeta para compartir (se captura como imagen; fuera de la vista) */
+.tarjeta-compartir { position: fixed; top: 0; left: -10000px; width: 720px; padding: 32px; background: #f8fafc; color: #0a0a0a; font-family: 'Inter', Arial, sans-serif; }
+.tarjeta-compartir h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.03em; }
+.tarjeta-compartir .tc-sub { margin: 4px 0 20px; font-size: 16px; color: #555555; }
+.tarjeta-compartir .tc-kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.tarjeta-compartir .tc-kpi { padding: 16px; border-radius: 16px; background: #f8fafc; }
+.tarjeta-compartir .tc-kpi span { display: block; font-size: 14px; color: #555555; }
+.tarjeta-compartir .tc-kpi strong { display: block; margin-top: 4px; font-size: 26px; }
+.tarjeta-compartir .tc-kpi em { font-style: normal; font-size: 13px; font-weight: 600; }
+.tarjeta-compartir .tc-barras { display: flex; align-items: flex-end; gap: 3px; height: 140px; margin: 22px 0 6px; padding-bottom: 2px; border-bottom: 1px solid #dddddd; }
+.tarjeta-compartir .tc-barras span { flex: 1 1 0; border-radius: 3px 3px 0 0; background: #2a78d6; }
+.tarjeta-compartir ul { margin: 18px 0 0; padding-left: 20px; font-size: 15px; line-height: 1.5; }
+.tarjeta-compartir .tc-pie { display: flex; align-items: center; gap: 10px; margin-top: 22px; font-size: 13px; color: #555555; }
+.tarjeta-compartir .tc-pie img { width: 36px; height: 36px; }
+
+@media (max-width: 599.98px) {
+    .filtros-barra { margin: 12px -4px 0; padding: 8px 4px; }
+    .interruptor-comparar { margin-left: 0; }
+    .grafico-linea, .leyenda-lineas { margin-left: 44px; }
+    .calor { grid-template-columns: 28px repeat(var(--celdas), minmax(0, 1fr)); gap: 2px; }
+    .calor-hora { font-size: 10px; }
+    .calor-celda { height: 22px; border-radius: 3px; }
+    /* Indicadores de a dos; el último ocupa la fila si queda solo */
+    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpis .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .kpi .kpi-sub { font-size: 12px; }
+    .meta-campo { grid-template-columns: minmax(0, 1fr) 130px; }
+}
+
+@media print {
+    .filtros-barra, .boton-compartir, .boton-meta { display: none !important; }
+}
+
+/* Mientras se recarga con otro filtro: el contenido anterior se atenúa */
+main.cargando .kpis, main.cargando .panel, main.cargando .frases { opacity: .55; transition: opacity .15s; }

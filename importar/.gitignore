@@ -1,0 +1,5 @@
+# Datos del negocio: no se suben ni se publican
+*.csv
+*.tsv
+*.txt
+sql/

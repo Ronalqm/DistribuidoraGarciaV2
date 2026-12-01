@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="./js/tema.js"></script>
+    <title>Gestión de Garantías - Garcia</title>
+
+    <link rel="icon" type="image/png" href="./image/logo-256.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/tema.css">
+    <link rel="stylesheet" href="./css/garantias.css">
+</head>
+<body>
+    <header class="app-barra">
+        <div class="app-barra-contenido">
+            <div data-cabecera data-titulo="Garantías" data-activa="garantias"></div>
+        </div>
+    </header>
+    <script src="./js/cabecera.js"></script>
+
+    <main class="contenedor-principal">
+        <section class="resumen">
+            <div>
+                <p class="texto-superior">CONTROL DE GARANTÍAS</p>
+                <h2>Registro y seguimiento</h2>
+                <p class="texto-secundario">Registra las garantías y controla las devoluciones.</p>
+            </div>
+            <div class="contador-total">
+                <i class="bi bi-clipboard-check"></i>
+                <div>
+                    <span id="contadorGarantias">0</span>
+                    <small>Garantías pendientes</small>
+                    <small id="montoRetenido" class="monto-retenido"></small>
+                </div>
+            </div>
+        </section>
+
+        <div id="mensajeGarantias" class="mensaje" role="alert" aria-live="polite" hidden></div>
+
+        <section class="panel formulario-panel">
+            <div class="titulo-panel">
+                <div class="titulo-icono"><i class="bi bi-plus-circle"></i></div>
+                <div>
+                    <h3>Registrar garantía</h3>
+                    <p>Completa los datos del producto y de la persona responsable.</p>
+                </div>
+            </div>
+
+            <form id="formGarantia">
+                <div class="form-grid">
+                    <div class="campo campo-producto">
+                        <label for="inputProducto">Producto</label>
+                        <input type="text" id="inputProducto" name="producto"
+                               placeholder="Busca el producto" maxlength="200"
+                               list="listaRetornables" autocomplete="off" required>
+                        <datalist id="listaRetornables"></datalist>
+                        <p class="ayuda-campo" id="ayudaProducto">Elige un producto retornable de la lista.</p>
+                    </div>
+
+                    <div class="campo">
+                        <label for="inputGarante">Nombre del garante</label>
+                        <input type="text" id="inputGarante" name="garante"
+                               placeholder="Nombre completo" maxlength="150" required>
+                    </div>
+
+                    <div class="campo">
+                        <label for="inputCelular">Número de celular</label>
+                        <input type="tel" id="inputCelular" name="celular"
+                               placeholder="Ej. 70000000" maxlength="20"
+                               inputmode="tel" required>
+                    </div>
+
+                    <div class="campo" id="campoCajas" hidden>
+                        <label for="inputCajas" id="etiquetaCajas">Cajas</label>
+                        <input type="number" id="inputCajas" name="cajas"
+                               min="0" step="1" value="0" inputmode="numeric">
+                    </div>
+
+                    <div class="campo">
+                        <label for="inputCantidad" id="etiquetaUnidades">Unidades</label>
+                        <input type="number" id="inputCantidad" name="cantidad"
+                               min="0" step="1" value="1" inputmode="numeric" required>
+                        <p class="ayuda-campo" id="totalUnidades"></p>
+                    </div>
+
+                    <div class="campo">
+                        <label for="inputMonto">Monto de garantía (Bs)</label>
+                        <div class="entrada-monto">
+                            <span>Bs</span>
+                            <input type="text" id="inputMonto" name="monto" class="campo-monto"
+                                   inputmode="decimal" autocomplete="off" placeholder="0,00">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="acciones-formulario">
+                    <button type="reset" class="boton boton-neutro">
+                        <i class="bi bi-eraser" aria-hidden="true"></i> Limpiar
+                    </button>
+                    <button type="submit" id="btnRegistrarGarantia" class="boton boton-principal">
+                        <i class="bi bi-shield-check" aria-hidden="true"></i> Registrar garantía
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel listado-panel">
+            <div class="listado-cabecera">
+                <div class="titulo-panel">
+                    <div class="titulo-icono"><i class="bi bi-list-check"></i></div>
+                    <div>
+                        <h3>Garantías pendientes</h3>
+                        <p>Busca por código, producto, garante o celular.</p>
+                    </div>
+                </div>
+
+                <div class="buscador">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="inputBuscarGarantia"
+                           placeholder="Buscar garantía..." autocomplete="off"
+                           aria-label="Buscar garantías">
+                    <button type="button" id="btnLimpiarBusqueda" title="Limpiar búsqueda"
+                            aria-label="Limpiar búsqueda">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="estadoCarga" class="lista-garantias">
+                <span class="visually-hidden" role="status">Cargando garantías...</span>
+                <article class="fila-garantia esqueleto" aria-hidden="true">
+                    <div class="garantia-cabecera">
+                        <div class="flex-grow-1"><span class="esqueleto-linea alto" style="width: 70%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 45%;"></span></div></div>
+                        <span class="esqueleto-linea" style="width: 5.5rem; height: 28px;"></span>
+                    </div>
+                    <div class="garantia-datos">
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                    </div>
+                    <div class="garantia-pie"><span class="esqueleto-linea" style="width: 8rem;"></span><span class="esqueleto-linea" style="width: 10rem; height: 40px;"></span></div>
+                </article>
+                <article class="fila-garantia esqueleto" aria-hidden="true">
+                    <div class="garantia-cabecera">
+                        <div class="flex-grow-1"><span class="esqueleto-linea alto" style="width: 70%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 45%;"></span></div></div>
+                        <span class="esqueleto-linea" style="width: 5.5rem; height: 28px;"></span>
+                    </div>
+                    <div class="garantia-datos">
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                    </div>
+                    <div class="garantia-pie"><span class="esqueleto-linea" style="width: 8rem;"></span><span class="esqueleto-linea" style="width: 10rem; height: 40px;"></span></div>
+                </article>
+                <article class="fila-garantia esqueleto" aria-hidden="true">
+                    <div class="garantia-cabecera">
+                        <div class="flex-grow-1"><span class="esqueleto-linea alto" style="width: 70%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 45%;"></span></div></div>
+                        <span class="esqueleto-linea" style="width: 5.5rem; height: 28px;"></span>
+                    </div>
+                    <div class="garantia-datos">
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                    </div>
+                    <div class="garantia-pie"><span class="esqueleto-linea" style="width: 8rem;"></span><span class="esqueleto-linea" style="width: 10rem; height: 40px;"></span></div>
+                </article>
+                <article class="fila-garantia esqueleto" aria-hidden="true">
+                    <div class="garantia-cabecera">
+                        <div class="flex-grow-1"><span class="esqueleto-linea alto" style="width: 70%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 45%;"></span></div></div>
+                        <span class="esqueleto-linea" style="width: 5.5rem; height: 28px;"></span>
+                    </div>
+                    <div class="garantia-datos">
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                        <div><span class="esqueleto-linea" style="width: 50%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+                    </div>
+                    <div class="garantia-pie"><span class="esqueleto-linea" style="width: 8rem;"></span><span class="esqueleto-linea" style="width: 10rem; height: 40px;"></span></div>
+                </article>
+            </div>
+
+            <div id="listaGarantias" class="lista-garantias"></div>
+        </section>
+    </main>
+
+    <!-- Modal de confirmación de devolución -->
+    <div class="modal fade" id="modalConfirmacionGarantia" tabindex="-1"
+         aria-labelledby="tituloConfirmacion" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-personalizado">
+                <div class="modal-body modal-cuerpo">
+                    <div class="modal-icono advertencia"><i class="bi bi-question-circle"></i></div>
+                    <h4 id="tituloConfirmacion">Confirmar devolución</h4>
+                    <p id="mensajeConfirmacion">¿Cuántos envases devuelve?</p>
+                    <!-- Cantidad que devuelve ahora: por defecto, todo lo que falta -->
+                    <div class="devolucion-campos" id="devolucionCampos">
+                        <div class="dv-fila">
+                            <label class="dv-campo" id="dvCampoCajas">
+                                <span id="dvEtiquetaCajas">Cajas</span>
+                                <input type="number" id="dvCajas" min="0" step="1" inputmode="numeric">
+                            </label>
+                            <label class="dv-campo" id="dvCampoUnidades">
+                                <span id="dvEtiquetaUnidades">Botellas</span>
+                                <input type="number" id="dvUnidades" min="0" step="1" inputmode="numeric">
+                            </label>
+                        </div>
+                        <button type="button" class="boton boton-chico boton-neutro" id="dvTodo">
+                            <i class="bi bi-check2-all" aria-hidden="true"></i> Todo lo que falta
+                        </button>
+                        <div class="dv-resumen" id="dvResumen" aria-live="polite"></div>
+                        <div class="mensaje error" id="dvError" role="alert" hidden></div>
+                    </div>
+                    <div class="modal-acciones">
+                        <button type="button" class="boton boton-neutro" data-bs-dismiss="modal">
+                            <i class="bi bi-x-lg" aria-hidden="true"></i> Cancelar
+                        </button>
+                        <button type="button" class="boton boton-principal" id="btnConfirmarDevolucion">
+                            <i class="bi bi-arrow-return-left" aria-hidden="true"></i> Confirmar devolución
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Editar garantía (solo administrador) -->
+    <dialog id="dialogoEditarGarantia" class="dialogo-garantia" aria-labelledby="tituloEditarGarantia">
+        <form id="formEditarGarantia" novalidate>
+            <header class="dg-cabecera">
+                <div>
+                    <h3 id="tituloEditarGarantia">Editar garantía</h3>
+                    <p id="codigoEditarGarantia"></p>
+                </div>
+                <button type="button" class="boton boton-icono boton-neutro" data-cerrar aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </header>
+
+            <div class="dg-cuerpo">
+                <div class="campo">
+                    <label for="eProducto">Producto</label>
+                    <input type="text" id="eProducto" list="listaRetornables" autocomplete="off" maxlength="200">
+                </div>
+                <div class="dg-fila">
+                    <div class="campo">
+                        <label for="eGarante">Nombre del garante</label>
+                        <input type="text" id="eGarante" maxlength="150">
+                    </div>
+                    <div class="campo">
+                        <label for="eCelular">Número de celular</label>
+                        <input type="tel" id="eCelular" maxlength="20" inputmode="tel">
+                    </div>
+                </div>
+                <div class="dg-fila">
+                    <div class="campo" id="eCampoCajas" hidden>
+                        <label for="eCajas" id="eEtiquetaCajas">Cajas</label>
+                        <input type="number" id="eCajas" min="0" step="1" inputmode="numeric">
+                    </div>
+                    <div class="campo">
+                        <label for="eUnidades" id="eEtiquetaUnidades">Unidades</label>
+                        <input type="number" id="eUnidades" min="0" step="1" inputmode="numeric">
+                    </div>
+                </div>
+                <p class="ayuda-campo" id="eTotal"></p>
+                <div class="campo">
+                    <label for="eMonto">Monto de garantía (Bs)</label>
+                    <div class="entrada-monto">
+                        <span>Bs</span>
+                        <input type="text" id="eMonto" class="campo-monto" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                    </div>
+                </div>
+                <div class="mensaje error" id="eError" role="alert" hidden></div>
+            </div>
+
+            <footer class="dg-pie">
+                <button type="button" class="boton boton-neutro" data-cerrar><i class="bi bi-x-lg" aria-hidden="true"></i> Cancelar</button>
+                <button type="submit" class="boton boton-principal" id="btnGuardarEdicion">
+                    <i class="bi bi-floppy" aria-hidden="true"></i> Guardar cambios
+                </button>
+            </footer>
+        </form>
+    </dialog>
+
+    <!-- Modal de resultado -->
+    <div class="modal fade" id="modalResultadoGarantia" tabindex="-1"
+         aria-labelledby="resultadoTitulo" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-personalizado">
+                <div class="modal-body modal-cuerpo">
+                    <div id="resultadoIcono" class="modal-icono exito">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <h4 id="resultadoTitulo">Operación completada</h4>
+                    <p id="resultadoMensaje">La operación se realizó correctamente.</p>
+                    <div class="modal-acciones">
+                        <button type="button" class="boton boton-info" id="btnVerNotaGarantia" hidden>
+                            <i class="bi bi-receipt" aria-hidden="true"></i> Ver nota
+                        </button>
+                        <button type="button" class="boton boton-principal" data-bs-dismiss="modal">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i> Aceptar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="./js/supabase-config.js"></script>
+    <script src="./js/data.js"></script>
+    <script src="./js/garantias.js"></script>
+</body>
+</html>

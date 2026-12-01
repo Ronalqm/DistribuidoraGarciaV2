@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="./js/tema.js"></script>
+    <title>Compras - Garcia</title>
+
+    <link rel="icon" type="image/png" href="./image/logo-256.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/tema.css">
+    <link rel="stylesheet" href="./css/garantias.css">
+    <link rel="stylesheet" href="./css/prestamos.css">
+    <link rel="stylesheet" href="./css/compras.css">
+</head>
+<body>
+    <header class="app-barra">
+        <div class="app-barra-contenido">
+            <div data-cabecera data-titulo="Compras" data-activa="compras"></div>
+        </div>
+    </header>
+    <script src="./js/cabecera.js"></script>
+
+    <main class="contenedor-principal">
+        <section class="resumen">
+            <div>
+                <p class="texto-superior">COMPRAS</p>
+                <h2>Compras de mercadería</h2>
+                <p class="texto-secundario">Anota el monto de cada compra. Cuando llegue la mercadería, ingresa los productos para sumarlos al inventario con su costo.</p>
+            </div>
+            <div class="contador-total">
+                <i class="bi bi-bag-check"></i>
+                <div>
+                    <span id="totalMes">Bs 0,00</span>
+                    <small>Comprado este mes</small>
+                    <small id="porIngresar" class="monto-retenido"></small>
+                </div>
+            </div>
+        </section>
+
+        <div id="mensajeCompras" class="mensaje" role="alert" aria-live="polite" hidden></div>
+
+        <section class="panel formulario-panel" id="panelFormulario" hidden>
+            <div class="titulo-panel">
+                <div class="titulo-icono"><i class="bi bi-plus-circle"></i></div>
+                <div>
+                    <h3>Anotar compra</h3>
+                    <p>Por ahora solo el monto total. Los productos se ingresan después.</p>
+                </div>
+            </div>
+
+            <form id="formCompra" novalidate>
+                <div class="form-grid form-compra">
+                    <div class="campo">
+                        <label for="inputMonto">Monto total pagado (Bs)</label>
+                        <div class="entrada-monto">
+                            <span>Bs</span>
+                            <input type="text" id="inputMonto" inputmode="decimal" autocomplete="off" placeholder="0,00" required>
+                        </div>
+                    </div>
+                    <div class="campo">
+                        <label for="inputProveedor">Proveedor <span class="opcional">(opcional)</span></label>
+                        <input type="text" id="inputProveedor" maxlength="150" list="listaProveedores" autocomplete="off" placeholder="Ej. Embol">
+                        <datalist id="listaProveedores"></datalist>
+                    </div>
+                    <div class="campo">
+                        <label for="inputFecha">Fecha de la compra</label>
+                        <input type="date" id="inputFecha" required>
+                    </div>
+                    <div class="campo">
+                        <label for="inputNota">Nota <span class="opcional">(opcional)</span></label>
+                        <input type="text" id="inputNota" maxlength="200" autocomplete="off" placeholder="Ej. pedido semanal, factura 1234">
+                    </div>
+                </div>
+                <div class="mensaje error" id="errorFormulario" role="alert" hidden></div>
+                <div class="acciones-formulario">
+                    <button type="reset" class="boton boton-neutro"><i class="bi bi-eraser" aria-hidden="true"></i> Limpiar</button>
+                    <button type="submit" id="btnGuardarCompra" class="boton boton-principal"><i class="bi bi-floppy" aria-hidden="true"></i> Guardar compra</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="panel listado-panel">
+            <div class="listado-cabecera">
+                <div class="titulo-panel">
+                    <div class="titulo-icono"><i class="bi bi-list-check"></i></div>
+                    <div>
+                        <h3 id="tituloLista">Compras por ingresar</h3>
+                        <p>Busca por proveedor, código, nota o producto.</p>
+                    </div>
+                </div>
+                <div class="buscador">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="inputBuscar" placeholder="Buscar compra..." autocomplete="off" aria-label="Buscar compras">
+                    <button type="button" id="btnLimpiarBusqueda" title="Limpiar búsqueda" aria-label="Limpiar búsqueda">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="filtros" role="tablist" aria-label="Estado de la compra">
+                <button type="button" class="filtro activo" role="tab" aria-selected="true" data-estado="pendiente">
+                    Por ingresar <span id="cuentaPendiente">0</span>
+                </button>
+                <button type="button" class="filtro" role="tab" aria-selected="false" data-estado="recibida">
+                    Ingresadas <span id="cuentaRecibida">–</span>
+                </button>
+            </div>
+
+            <div id="listaCompras" class="lista-garantias" aria-live="polite"></div>
+        </section>
+    </main>
+
+    <!-- Ingreso de productos de una compra -->
+    <dialog id="dialogoIngreso" class="dialogo-garantia dialogo-ingreso" aria-labelledby="ingTitulo">
+        <form id="formIngreso" novalidate>
+            <header class="dg-cabecera">
+                <div>
+                    <h3 id="ingTitulo">Ingresar productos</h3>
+                    <p id="ingSub"></p>
+                </div>
+                <button type="button" class="boton boton-icono boton-neutro" data-cerrar aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </header>
+            <div class="dg-cuerpo">
+                <div class="ing-buscar">
+                    <label for="ingProducto">Agregar producto</label>
+                    <div class="buscador">
+                        <i class="bi bi-search"></i>
+                        <input type="search" id="ingProducto" list="listaProductosCompra" autocomplete="off" placeholder="Escribe y elige un producto">
+                    </div>
+                    <datalist id="listaProductosCompra"></datalist>
+                </div>
+                <ul class="ing-lineas" id="ingLineas"></ul>
+                <div class="ing-resumen" id="ingResumen" aria-live="polite"></div>
+                <div class="mensaje error" id="ingError" role="alert" hidden></div>
+            </div>
+            <footer class="dg-pie">
+                <button type="button" class="boton boton-neutro" data-cerrar><i class="bi bi-x-lg" aria-hidden="true"></i> Cancelar</button>
+                <button type="submit" class="boton boton-principal" id="btnIngresar">
+                    <i class="bi bi-box-arrow-in-down" aria-hidden="true"></i> Ingresar al inventario
+                </button>
+            </footer>
+        </form>
+    </dialog>
+
+    <!-- Confirmación (anular) -->
+    <dialog id="dialogoConfirmar" class="dialogo-garantia dialogo-confirmar" aria-labelledby="dcTitulo">
+        <form method="dialog" novalidate>
+            <div class="dc-cuerpo">
+                <div class="modal-icono error"><i class="bi bi-x-circle"></i></div>
+                <h4 id="dcTitulo">¿Anular la compra?</h4>
+                <p id="dcMensaje"></p>
+                <div class="dc-motivo">
+                    <label for="dcMotivo">Motivo de la anulación</label>
+                    <input type="text" id="dcMotivo" maxlength="200" autocomplete="off" placeholder="Ej. se anotó dos veces">
+                </div>
+                <div class="mensaje error" id="dcError" role="alert" hidden></div>
+            </div>
+            <div class="dc-acciones">
+                <button type="button" class="boton boton-neutro" data-cerrar><i class="bi bi-x-lg" aria-hidden="true"></i> Cancelar</button>
+                <button type="button" class="boton boton-peligro" id="btnConfirmarAnular"><i class="bi bi-slash-circle" aria-hidden="true"></i> Sí, anular</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="./js/supabase-config.js"></script>
+    <script src="./js/data.js"></script>
+    <script src="./js/compras.js"></script>
+</body>
+</html>

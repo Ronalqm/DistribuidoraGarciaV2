@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="./js/tema.js"></script>
+    <title>Nota - Distribuidora Garcia</title>
+    <link rel="icon" type="image/png" href="./image/logo-256.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/tema.css">
+    <link rel="stylesheet" href="./css/nota.css">
+    <!-- Alto de la hoja de impresión: lo ajusta nota.js al alto real del ticket -->
+    <style id="estiloPagina">@page { size: 80mm 200mm; margin: 0; }</style>
+
+</head>
+<body>
+    <header class="app-barra">
+        <div class="app-barra-contenido">
+            <div data-cabecera data-titulo="Nota de venta" data-activa="nota" data-sin-sesion></div>
+        </div>
+    </header>
+    <script src="./js/cabecera.js"></script>
+
+    <main class="nota-pagina">
+        <!-- El ticket mide 80 mm: el mismo diseño se ve en pantalla, se imprime y va al PDF -->
+        <div class="ticket-marco">
+            <article class="ticket" id="ticket" aria-label="Nota">
+                <p class="t-vacio">Cargando nota…</p>
+            </article>
+        </div>
+        <p class="nota-ayuda">Formato de 80 mm para impresora térmica.</p>
+    </main>
+
+    <!-- BARRA DE ACCIONES -->
+    <div class="barra-acciones">
+        <button type="button" class="boton boton-neutro" id="btnVolver">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> Volver
+        </button>
+        <button type="button" class="boton boton-info" id="btnPdf">
+            <i class="bi bi-file-earmark-arrow-down" aria-hidden="true"></i> PDF
+        </button>
+        <button type="button" class="boton boton-whatsapp" id="btnWhatsapp">
+            <i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp
+        </button>
+        <button type="button" class="boton boton-oscuro" id="btnImprimir">
+            <i class="bi bi-printer" aria-hidden="true"></i> Imprimir
+        </button>
+    </div>
+
+    <script src="./js/pdf.js"></script>
+    <script src="./js/nota.js"></script>
+</body>
+</html>

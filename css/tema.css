@@ -1,0 +1,459 @@
+/* =============================================================
+   Colores compartidos (claro / oscuro) y cabecera común.
+   Todas las vistas menos index.html. El tema lo aplica js/tema.js
+   con el atributo data-bs-theme, que también adapta Bootstrap.
+   ============================================================= */
+
+:root {
+    --app-bg: #f8fafc;
+    --app-surface: #ffffff;
+    --app-input: #ffffff;
+    --app-ink: #1e293b;
+    --app-muted: #64748b;
+    --app-border: #e2e8f0;
+    --app-field-border: rgba(100, 116, 139, 0.18);
+
+    --app-brand: #2563eb;
+    --app-brand-dark: #1d4ed8;
+    --app-brand-ink: #1e40af;
+    --app-brand-tint: #dbeafe;
+    --app-on-brand: #ffffff;
+
+    --app-error-ink: #b91c1c;
+    --app-error-tint: #fee2e2;
+
+    --app-shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+    --app-shadow-card: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.1);
+    --app-shadow-lg: 0 4px 24px rgba(15, 23, 42, 0.12);
+    --app-glow: 0 4px 24px rgba(37, 99, 235, 0.34);
+    --app-ring: 0 0 0 4px rgba(37, 99, 235, 0.18);
+
+    --app-esqueleto: #e2e8f0;
+    --app-esqueleto-brillo: #f1f5f9;
+
+    /* Colores según la acción: verde confirma, rojo elimina, azul edita */
+    --app-ok: #198754;
+    --app-ok-hover: #146c43;
+    --app-ok-ink: #146c43;
+    --app-ok-tint: #d1e7dd;
+    --app-ok-glow: 0 4px 24px rgba(25, 135, 84, 0.3);
+    --app-peligro: #dc3545;
+    --app-peligro-hover: #b02a37;
+    --app-peligro-ink: #b02a37;
+    --app-peligro-tint: #f8d7da;
+    --app-info: #2563eb;
+    --app-info-ink: #1e40af;
+    --app-info-tint: #dbeafe;
+    --app-info-hover: #1d4ed8;
+
+    /* Botones neutros (cancelar, volver): gris suave, siempre con fondo */
+    --app-neutro: #e2e8f0;
+    --app-neutro-hover: #cbd5e1;
+    --app-neutro-ink: #1e293b;
+    --app-oscuro: #1e293b;
+    --app-oscuro-hover: #0f172a;
+    --app-on-oscuro: #ffffff;
+    --app-whatsapp: #128c4b;
+    --app-whatsapp-hover: #0e7a40;
+}
+
+html[data-bs-theme="dark"] {
+    --app-bg: #0f172a;
+    --app-surface: #1e293b;
+    --app-input: #334155;
+    --app-ink: #f1f5f9;
+    --app-muted: #94a3b8;
+    --app-border: #334155;
+    --app-field-border: rgba(148, 163, 184, 0.18);
+
+    --app-brand-dark: #60a5fa;
+    --app-brand-ink: #93c5fd;
+    --app-brand-tint: #1e3a8a;
+    --app-on-brand: #ffffff;
+
+    --app-error-ink: #fca5a5;
+    --app-error-tint: #3f1d1d;
+
+    --app-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+    --app-shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
+    --app-shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.55);
+
+    --app-esqueleto: #334155;
+    --app-esqueleto-brillo: #475569;
+
+    --app-ok-ink: #75b798;
+    --app-ok-tint: #13291f;
+    --app-peligro-ink: #ea868f;
+    --app-peligro-tint: #3a1d21;
+    --app-info-ink: #93c5fd;
+    --app-info-tint: #1e3a8a;
+
+    --app-neutro: #334155;
+    --app-neutro-hover: #475569;
+    --app-neutro-ink: #f1f5f9;
+    --app-oscuro: #f1f5f9;
+    --app-oscuro-hover: #ffffff;
+    --app-on-oscuro: #0f172a;
+}
+
+/* Bootstrap sigue los mismos colores (modales, .text-muted, etc.) */
+body {
+    --bs-body-bg: var(--app-bg);
+    --bs-body-color: var(--app-ink);
+    --bs-secondary-color: var(--app-muted);
+    --bs-border-color: var(--app-border);
+}
+
+/* ---------- Cabecera común ---------- */
+
+.app-barra {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    padding: 12px 16px;
+    border-radius: 0 0 28px 28px;
+    background: var(--app-surface);
+    color: var(--app-ink);
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    letter-spacing: -0.02em;
+    box-shadow: var(--app-shadow-sm);
+}
+
+.app-barra-contenido {
+    width: min(1200px, 100%);
+    margin: 0 auto;
+}
+
+.app-cabecera {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.app-marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+/* Fondo blanco fijo: el logo tiene partes negras y se perdería en modo oscuro */
+.app-logo {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 2px;
+    border-radius: 12px;
+    background: #ffffff;
+    object-fit: contain;
+}
+
+.app-marca-texto { min-width: 0; }
+
+.app-titulo {
+    margin: 0;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.031em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.app-subtitulo {
+    margin-top: 2px;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.33;
+    letter-spacing: -0.017em;
+    color: var(--app-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.app-acciones {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+}
+
+.app-icono-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--app-border);
+    border-radius: 50%;
+    background: var(--app-surface);
+    color: var(--app-ink);
+    font-size: 16px;
+    text-decoration: none;
+    box-shadow: var(--app-shadow-sm);
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.app-icono-btn:hover {
+    border-color: var(--app-brand);
+    color: var(--app-brand-ink);
+    transform: translateY(-1px);
+}
+
+.app-icono-sol { display: none; }
+html[data-bs-theme="dark"] .app-icono-sol { display: inline-block; }
+html[data-bs-theme="dark"] .app-icono-luna { display: none; }
+
+.app-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 20;
+    min-width: 230px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    padding: 8px;
+    border-radius: 20px;
+    background: var(--app-surface);
+    box-shadow: var(--app-shadow-lg);
+}
+
+.app-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--app-ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.33;
+    letter-spacing: -0.014em;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.app-menu-item i { color: var(--app-muted); font-size: 16px; }
+
+.app-menu-item:hover {
+    background: var(--app-bg);
+    color: var(--app-ink);
+}
+
+.app-menu-item[aria-current="page"],
+.app-menu-item[aria-current="page"] i {
+    background: var(--app-brand-tint);
+    color: var(--app-brand-ink);
+}
+
+.app-menu-item[data-accion="cerrar-sesion"],
+.app-menu-item[data-accion="cerrar-sesion"] i { color: var(--app-peligro-ink); }
+.app-menu-item[data-accion="cerrar-sesion"]:hover { background: var(--app-peligro-tint); color: var(--app-peligro-ink); }
+
+.app-menu-perfil {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    /* no ensancha el menú: los textos largos se recortan con … */
+    width: 0;
+    min-width: 100%;
+    box-sizing: border-box;
+}
+.app-menu-perfil[hidden] { display: none; }
+.app-perfil-avatar {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9999px;
+    background: var(--app-brand-tint);
+    color: var(--app-brand-ink);
+    font-size: 13px;
+    font-weight: 700;
+}
+.app-menu-perfil:hover,
+.app-menu-perfil[aria-expanded="true"] { background: var(--app-bg); }
+.app-perfil-datos { display: block; flex: 1 1 auto; min-width: 0; }
+.app-perfil-nombre,
+.app-perfil-correo { display: block; }
+.app-perfil-flecha { flex: 0 0 auto; color: var(--app-muted); font-size: 14px; transition: transform .2s; }
+.app-menu-perfil[aria-expanded="true"] .app-perfil-flecha { transform: rotate(180deg); }
+.app-submenu { margin: 4px 0 0 12px; padding-left: 4px; border-left: 2px solid var(--app-border); }
+.app-submenu[hidden] { display: none; }
+.app-perfil-nombre,
+.app-perfil-correo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-perfil-nombre { color: var(--app-ink); font-size: 14px; font-weight: 600; }
+.app-perfil-correo { color: var(--app-muted); font-size: 12px; }
+.app-perfil-rol {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    background: var(--app-neutro);
+    color: var(--app-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+.app-perfil-rol[hidden] { display: none; }
+.app-perfil-rol[data-rol="administrador"] { background: var(--app-brand-tint); color: var(--app-brand-ink); }
+
+.app-menu-separador {
+    height: 1px;
+    margin: 6px 4px;
+    background: var(--app-border);
+}
+
+/* ---------- Esqueletos de carga ---------- */
+
+.esqueleto-linea {
+    display: block;
+    max-width: 100%;
+    height: 12px;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--app-esqueleto) 25%, var(--app-esqueleto-brillo) 37%, var(--app-esqueleto) 63%);
+    background-size: 400% 100%;
+    animation: esqueleto-brillo 1.4s ease infinite;
+}
+
+.esqueleto-linea.alto { height: 20px; }
+.esqueleto-linea.boton { flex: 1 1 0; height: 44px; }
+
+.esqueleto { pointer-events: none; }
+
+@keyframes esqueleto-brillo {
+    from { background-position: 100% 50%; }
+    to { background-position: 0 50%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .esqueleto-linea { animation: none; }
+}
+
+@media print {
+    .app-barra { display: none !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-icono-btn { transition: none; }
+    .app-icono-btn:hover { transform: none; }
+}
+
+/* =============================================================
+   BOTONES · un solo sistema para toda la app
+   Todos tienen fondo. El color dice qué hace la acción:
+     .boton-principal      verde sólido   confirma o guarda (registrar, cobrar, guardar, aceptar)
+     .boton-marca          naranja sólido abre o lleva a otra parte (ver detalle, nuevo producto, ir al POS)
+     .boton-info           azul suave     ver o generar algo (nota, PDF, préstamo, editar, cambiar fecha)
+     .boton-neutro         gris suave     cancelar, volver, limpiar un formulario
+     .boton-peligro-suave  rojo suave     inicia algo que borra (anular, eliminar, vaciar)
+     .boton-peligro        rojo sólido    confirma algo que borra ("Sí, anular")
+     .boton-oscuro         imprimir   ·   .boton-whatsapp   compartir por WhatsApp
+   Tamaños: normal 44 px · .boton-grande 48 px · .boton-chico 36 px · .boton-icono (solo ícono)
+   Íconos: Bootstrap Icons, uno por acción; en JS con icono('nombre') (ver js/tema.js).
+   ============================================================= */
+.boton .bi {
+    flex: none;
+    font-size: 1.15em;
+    line-height: 1;
+}
+
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 9999px;
+    background: var(--app-neutro);
+    color: var(--app-neutro-ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-align: center;
+    text-decoration: none;
+    /* Si el texto no entra (pantalla angosta o letra grande), baja a otra línea
+       dentro del botón en vez de salirse; el botón crece hacia abajo */
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    min-width: 0;
+    max-width: 100%;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+}
+
+.boton:hover { background: var(--app-neutro-hover); color: var(--app-neutro-ink); }
+.boton:active:not(:disabled) { transform: scale(0.98); }
+.boton:focus-visible { outline: 3px solid var(--app-info); outline-offset: 2px; }
+.boton[hidden] { display: none !important; }
+.boton:disabled,
+.boton[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+.boton-grande { min-height: 48px; padding: 12px 22px; font-size: 16px; }
+.boton-chico { min-height: 36px; padding: 6px 14px; font-size: 13px; gap: 6px; }
+.boton-bloque { display: flex; width: 100%; }
+.boton-icono { width: 40px; min-height: 40px; height: 40px; padding: 0; flex: none; }
+.boton-icono .bi { font-size: 18px; }
+
+.boton-principal { background: var(--app-ok); color: #ffffff; box-shadow: 0 4px 16px rgba(25, 135, 84, 0.28); }
+.boton-principal:hover:not(:disabled) { background: var(--app-ok-hover); color: #ffffff; }
+
+.boton-marca { background: var(--app-brand); color: var(--app-on-brand); box-shadow: var(--app-glow); }
+.boton-marca:hover:not(:disabled) { background: var(--app-brand-dark); color: var(--app-on-brand); }
+
+.boton-info { background: var(--app-info-tint); color: var(--app-info-ink); }
+.boton-info:hover:not(:disabled) { background: var(--app-info); color: #ffffff; }
+
+.boton-neutro { background: var(--app-neutro); color: var(--app-neutro-ink); }
+
+.boton-peligro-suave { background: var(--app-peligro-tint); color: var(--app-peligro-ink); }
+.boton-peligro-suave:hover:not(:disabled) { background: var(--app-peligro); color: #ffffff; }
+
+.boton-peligro { background: var(--app-peligro); color: #ffffff; }
+.boton-peligro:hover:not(:disabled) { background: var(--app-peligro-hover); color: #ffffff; }
+
+.boton-oscuro { background: var(--app-oscuro); color: var(--app-on-oscuro); }
+.boton-oscuro:hover:not(:disabled) { background: var(--app-oscuro-hover); color: var(--app-on-oscuro); }
+
+.boton-whatsapp { background: var(--app-whatsapp); color: #ffffff; }
+.boton-whatsapp:hover:not(:disabled) { background: var(--app-whatsapp-hover); color: #ffffff; }
+
+/* Fila de acciones: la principal ocupa el espacio que sobra */
+.acciones-boton { display: flex; flex-wrap: wrap; gap: 8px; }
+.acciones-boton > .boton { flex: 1 1 auto; }
+
+/* Celulares angostos: menos relleno a los lados para que el texto tenga más lugar */
+@media (max-width: 400px) {
+    .boton { gap: 6px; padding-right: 12px; padding-left: 12px; }
+    .boton-grande { padding-right: 16px; padding-left: 16px; }
+    .boton-chico { padding-right: 10px; padding-left: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .boton { transition: none; }
+    .boton:active:not(:disabled) { transform: none; }
+}

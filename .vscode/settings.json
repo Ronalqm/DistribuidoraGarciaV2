@@ -1,0 +1,13 @@
+{
+    // Puerto propio para Garcia: La Clave usa el 5500. Si las dos apps usan el
+    // mismo puerto, el navegador las trata como un solo sitio y comparten
+    // service worker y caché (las imágenes fallan con net::ERR_FAILED).
+    "liveServer.settings.port": 5501,
+    // No recargar la página cuando el importador escribe sus archivos
+    "liveServer.settings.ignoreFiles": [
+        ".vscode/**",
+        "importar/**",
+        "db/**",
+        ".venv/**"
+    ]
+}

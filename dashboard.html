@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="./js/tema.js"></script>
+    <title>Reporte mensual - Distribuidora Garcia</title>
+    <link rel="icon" type="image/png" href="./image/logo-256.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/tema.css">
+    <link rel="stylesheet" href="./css/reporte_mensual.css">
+</head>
+<body>
+    <header class="app-barra">
+        <div class="app-barra-contenido">
+            <div data-cabecera data-titulo="Reporte mensual" data-activa="dashboard"></div>
+        </div>
+    </header>
+    <script src="./js/cabecera.js"></script>
+
+    <main class="pagina" aria-busy="true">
+        <section class="intro">
+            <div>
+                <h2>Resumen de ventas</h2>
+                <p id="rango">Cargando…</p>
+                <span class="filtro-activo" id="filtroActivo" hidden>
+                    <i class="bi bi-house-door" aria-hidden="true"></i> <span id="filtroActivoTexto"></span>
+                    <button type="button" id="quitarFiltro" aria-label="Quitar el filtro de propiedad"><i class="bi bi-x-lg"></i></button>
+                </span>
+            </div>
+            <button type="button" class="boton boton-info boton-compartir" id="btnCompartir">
+                <i class="bi bi-share" aria-hidden="true"></i> Compartir resumen
+            </button>
+        </section>
+
+        <!-- Filtros: afectan a toda la vista -->
+        <section class="filtros-barra" aria-label="Filtros del reporte">
+            <div class="periodos" role="group" aria-label="Período">
+                <button type="button" data-periodo="mes" aria-pressed="true">Este mes</button>
+                <button type="button" data-periodo="mes_anterior" aria-pressed="false">Mes anterior</button>
+                <button type="button" data-periodo="30" aria-pressed="false">30 días</button>
+                <button type="button" data-periodo="90" aria-pressed="false">90 días</button>
+                <button type="button" data-periodo="rango" aria-pressed="false"><i class="bi bi-calendar-range" aria-hidden="true"></i> Fechas</button>
+            </div>
+            <div class="rango-fechas" id="rangoFechas" hidden>
+                <input type="date" id="fechaDesde" aria-label="Desde">
+                <span>a</span>
+                <input type="date" id="fechaHasta" aria-label="Hasta">
+            </div>
+            <label class="filtro-propiedad">
+                <span class="visually-hidden">Propiedad</span>
+                <i class="bi bi-house-door" aria-hidden="true"></i>
+                <select id="selectPropiedad" aria-label="Filtrar todo por propiedad">
+                    <option value="">Todas las propiedades</option>
+                </select>
+            </label>
+            <label class="interruptor-comparar form-switch">
+                <input class="form-check-input" type="checkbox" role="switch" id="comparar" checked>
+                Comparar con el período anterior
+            </label>
+        </section>
+
+        <ul class="frases" id="frases" aria-label="Lo más importante del período"></ul>
+
+        <section class="kpis" aria-label="Indicadores del período">
+            <article class="kpi">
+                <div class="kpi-etiqueta"><span class="kpi-icono azul"><i class="bi bi-cash-stack"></i></span> Venta total</div>
+                <div class="kpi-valor" id="kpiTotal"><span class="esqueleto-linea" style="width: 7rem; height: 28px;"></span></div>
+                <div class="kpi-delta" id="kpiTotalDelta"></div>
+            </article>
+            <article class="kpi">
+                <div class="kpi-etiqueta"><span class="kpi-icono azul"><i class="bi bi-receipt"></i></span> Número de ventas</div>
+                <div class="kpi-valor" id="kpiVentas"><span class="esqueleto-linea" style="width: 5rem; height: 28px;"></span></div>
+                <div class="kpi-delta" id="kpiVentasDelta"></div>
+            </article>
+            <article class="kpi">
+                <div class="kpi-etiqueta"><span class="kpi-icono naranja"><i class="bi bi-basket"></i></span> Ticket promedio</div>
+                <div class="kpi-valor" id="kpiTicket"><span class="esqueleto-linea" style="width: 6rem; height: 28px;"></span></div>
+                <div class="kpi-sub">Lo que compra cada cliente, en promedio</div>
+                <div class="kpi-delta" id="kpiTicketDelta"></div>
+            </article>
+            <article class="kpi">
+                <div class="kpi-etiqueta"><span class="kpi-icono azul"><i class="bi bi-calendar-check"></i></span> Promedio por día</div>
+                <div class="kpi-valor" id="kpiPromedio"><span class="esqueleto-linea" style="width: 6rem; height: 28px;"></span></div>
+                <div class="kpi-sub" id="kpiPromedioSub"></div>
+                <div class="kpi-delta" id="kpiPromedioDelta"></div>
+            </article>
+            <article class="kpi">
+                <div class="kpi-etiqueta"><span class="kpi-icono gris"><i class="bi bi-wallet2"></i></span> Préstamos por cobrar</div>
+                <div class="kpi-valor" id="kpiFuera"><span class="esqueleto-linea" style="width: 6rem; height: 28px;"></span></div>
+                <div class="kpi-detalle" id="kpiFueraDetalle"></div>
+            </article>
+        </section>
+
+        <!-- Avance del mes: solo con "Este mes" -->
+        <section class="panel" id="panelAvance" aria-labelledby="tituloAvance" hidden>
+            <div class="panel-cabecera">
+                <div>
+                    <h3 id="tituloAvance"><i class="bi bi-flag-fill icono-ganancia"></i>Avance del mes</h3>
+                    <p id="descripcionAvance">Venta acumulada, cómo cerrarías a este ritmo y la meta.</p>
+                </div>
+                <button type="button" class="boton boton-chico boton-neutro boton-meta" id="btnMeta" hidden>
+                    <i class="bi bi-bullseye" aria-hidden="true"></i> Definir meta
+                </button>
+            </div>
+            <div id="avanceDatos"></div>
+            <div id="graficoAvance"></div>
+        </section>
+
+        <section class="panel" aria-labelledby="tituloDias">
+            <div class="panel-cabecera">
+                <div>
+                    <h3 id="tituloDias"><i class="bi bi-bar-chart-fill icono-venta"></i><span id="tituloDiasTexto">Venta por día</span></h3>
+                    <p id="descripcionDias">Cada barra es un día. Tócala para abrir el reporte de ese día.</p>
+                </div>
+                <div class="selector-metrica" id="metricaDias" role="group" aria-label="Qué mostrar por día">
+                    <button type="button" data-metrica="total" aria-pressed="true">Venta</button>
+                    <button type="button" data-metrica="ventas" aria-pressed="false">N.º de ventas</button>
+                    <button type="button" data-metrica="ticket" aria-pressed="false">Ticket</button>
+                </div>
+            </div>
+            <div id="graficoDias"><span class="esqueleto-linea" style="width: 100%; height: 200px;"></span></div>
+            <p class="pista" id="pistaDias"></p>
+            <details class="ver-datos" id="tablaDias" hidden>
+                <summary>Ver datos</summary>
+                <table><thead><tr><th>Día</th><th>Ventas</th><th>Ticket</th><th>Venta</th></tr></thead><tbody></tbody></table>
+            </details>
+        </section>
+
+        <section class="panel" aria-labelledby="tituloCalor">
+            <div class="panel-cabecera">
+                <div>
+                    <h3 id="tituloCalor"><i class="bi bi-grid-3x3-gap-fill icono-venta"></i>¿A qué hora se vende más?</h3>
+                    <p>Venta por día de la semana y hora. Más oscuro = más venta. Sirve para turnos y para reponer.</p>
+                </div>
+            </div>
+            <div id="mapaCalor"><span class="esqueleto-linea" style="width: 100%; height: 180px;"></span></div>
+            <details class="ver-datos" id="tablaCalor" hidden>
+                <summary>Ver datos</summary>
+                <table><thead><tr><th>Día</th><th>Hora</th><th>Ventas</th><th>Venta</th></tr></thead><tbody></tbody></table>
+            </details>
+        </section>
+
+        <div class="rejilla">
+            <section class="panel" aria-labelledby="tituloSemana">
+                <div class="panel-cabecera">
+                    <div>
+                        <h3 id="tituloSemana"><i class="bi bi-calendar-week icono-venta"></i>Venta por día de la semana</h3>
+                        <p>Promedio en Bs de lo vendido cada lunes, cada martes, etc. En verde el día que más vende y en rojo el que menos.</p>
+                    </div>
+                </div>
+                <div id="graficoSemana"><span class="esqueleto-linea" style="width: 100%; height: 200px;"></span></div>
+            </section>
+
+            <section class="panel" aria-labelledby="tituloProductos">
+                <div class="panel-cabecera">
+                    <div>
+                        <h3 id="tituloProductos"><i class="bi bi-trophy-fill icono-producto"></i>Productos</h3>
+                        <p id="descripcionProductos">Los más vendidos del período.</p>
+                    </div>
+                </div>
+                <div class="selector-metrica" id="vistaProductos" role="tablist" aria-label="Vista de productos" style="margin-bottom: 14px;">
+                    <button type="button" role="tab" data-vista="top" aria-selected="true">Más vendidos</button>
+                    <button type="button" role="tab" data-vista="abc" aria-selected="false">ABC (80/20)</button>
+                    <button type="button" role="tab" data-vista="margen" aria-selected="false" hidden>Margen</button>
+                </div>
+                <div id="listaProductos"><span class="esqueleto-linea" style="width: 100%; height: 200px;"></span></div>
+            </section>
+        </div>
+
+        <div class="rejilla">
+            <section class="panel" aria-labelledby="tituloPropiedades">
+                <div class="panel-cabecera">
+                    <div>
+                        <h3 id="tituloPropiedades"><i class="bi bi-pie-chart-fill icono-venta"></i>Venta por propiedad</h3>
+                        <p id="descripcionPropiedades">Toca una propiedad para ver todo el reporte solo de ella.</p>
+                    </div>
+                </div>
+                <div id="panelPropiedades"><span class="esqueleto-linea" style="width: 100%; height: 160px;"></span></div>
+            </section>
+
+            <details class="panel plegable" id="plegableSinVenta" open>
+                <summary>
+                    <div class="panel-cabecera">
+                        <div>
+                            <h3 id="tituloSinVenta"><i class="bi bi-exclamation-triangle-fill icono-aviso"></i>Productos sin ventas</h3>
+                            <p>Disponibles en el catálogo, pero sin ventas en el período. Primero los que llevan más tiempo.</p>
+                        </div>
+                        <span class="contador" id="contadorSinVenta" hidden></span>
+                        <i class="bi bi-chevron-down chevron" aria-hidden="true"></i>
+                    </div>
+                </summary>
+                <div id="panelSinVenta"><span class="esqueleto-linea" style="width: 100%; height: 160px;"></span></div>
+            </details>
+        </div>
+
+        <section class="panel" aria-labelledby="tituloMeses">
+            <div class="panel-cabecera">
+                <div>
+                    <h3 id="tituloMeses"><i class="bi bi-graph-up-arrow icono-ganancia"></i><span id="tituloMesesTexto">Venta por mes</span></h3>
+                    <p id="descripcionMeses">Últimos 6 meses.</p>
+                </div>
+                <div class="filtros-meses">
+                    <div class="selector-metrica" id="vistaMeses" role="group" aria-label="Qué mostrar por mes">
+                        <button type="button" data-vista="propiedades" aria-pressed="true">Venta por propiedad</button>
+                        <button type="button" data-vista="ganancia" aria-pressed="false">Ganancia</button>
+                    </div>
+                    <div class="selector-ganancia" id="selectorGanancia" role="group" aria-label="Tipo de ganancia" hidden>
+                        <button type="button" data-tipo="estimada" aria-pressed="true">Estimada (3%)</button>
+                        <button type="button" data-tipo="neta" aria-pressed="false">Neta</button>
+                    </div>
+                </div>
+            </div>
+            <div id="graficoMeses"><span class="esqueleto-linea" style="width: 100%; height: 200px;"></span></div>
+            <ul class="leyenda-mini" id="leyendaMeses"></ul>
+            <details class="ver-datos" id="tablaMeses" hidden>
+                <summary>Ver datos</summary>
+                <table><thead><tr><th>Mes</th><th>Ventas</th><th>Venta</th></tr></thead><tbody></tbody></table>
+            </details>
+        </section>
+    </main>
+
+    <!-- Meta mensual (solo administrador) -->
+    <dialog class="dialogo-meta" id="dialogoMeta" aria-labelledby="tituloMeta">
+        <form id="formMeta" novalidate>
+            <header>
+                <div>
+                    <h3 id="tituloMeta">Meta mensual</h3>
+                    <p>Cuánto quieres vender en un mes. Deja 0 para no usar meta.</p>
+                </div>
+                <button type="button" class="boton boton-icono boton-neutro" data-cerrar aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+            </header>
+            <div class="meta-campo">
+                <label for="metaGeneral">Toda la tienda (Bs)</label>
+                <input type="text" id="metaGeneral" inputmode="decimal" autocomplete="off" placeholder="0">
+            </div>
+            <div class="meta-props" id="metaProps"></div>
+            <div class="meta-error" id="metaError" role="alert" hidden></div>
+            <footer class="meta-pie">
+                <button type="button" class="boton boton-neutro" data-cerrar><i class="bi bi-x-lg" aria-hidden="true"></i> Cancelar</button>
+                <button type="submit" class="boton boton-principal" id="btnGuardarMeta"><i class="bi bi-floppy" aria-hidden="true"></i> Guardar meta</button>
+            </footer>
+        </form>
+    </dialog>
+
+    <!-- Lo que se comparte como imagen (fuera de la pantalla) -->
+    <div class="tarjeta-compartir" id="tarjetaCompartir" aria-hidden="true"></div>
+
+    <div class="tooltip-dash" id="tooltipDash" role="tooltip" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="./js/supabase-config.js"></script>
+    <script src="./js/data.js"></script>
+    <script src="./js/dashboard.js"></script>
+</body>
+</html>

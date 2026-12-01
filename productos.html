@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="./js/tema.js"></script>
+    <title>Productos - Distribuidora Garcia</title>
+    <link rel="icon" type="image/png" href="./image/logo-256.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="./css/tema.css">
+    <style>
+        :root { --disponible: #198754; }
+        html[data-bs-theme="dark"] { --disponible: #4ade80; }
+
+        body {
+            margin: 0;
+            background: var(--app-bg);
+            color: var(--app-ink);
+            font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            letter-spacing: -0.02em;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .pagina { width: min(1200px, 100%); margin: 0 auto; padding: 32px 24px 96px; }
+
+        .intro { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+        .intro h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; letter-spacing: -0.05em; }
+        .intro p { margin: 4px 0 0; font-size: 14px; letter-spacing: -0.014em; color: var(--app-muted); }
+
+        /* Nuevo y Guardar: crean o confirman, en verde */
+
+        /* Buscador y filtros */
+        .buscador {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 48px;
+            padding: 4px 4px 4px 20px;
+            border: 1px solid var(--app-field-border);
+            border-radius: 9999px;
+            background: var(--app-input);
+            box-shadow: var(--app-shadow-sm);
+        }
+
+        .buscador:focus-within { border-color: var(--app-brand); box-shadow: var(--app-ring); }
+
+        .buscador input {
+            flex: 1;
+            min-width: 0;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--app-ink);
+            font-family: inherit;
+            font-size: 17px;
+            letter-spacing: -0.031em;
+        }
+
+        .buscador input::placeholder { color: var(--app-muted); opacity: 1; }
+
+        .buscador i {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--app-brand);
+            color: var(--app-on-brand);
+            box-shadow: var(--app-glow);
+        }
+
+        /* Estados en una sola línea, todos del mismo ancho (como las categorías del catálogo) */
+        .filtros {
+            display: flex;
+            gap: 8px;
+            margin: 12px -4px 0;
+            padding: 4px 4px 12px;
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+
+        .filtros::-webkit-scrollbar { height: 4px; }
+        .filtros::-webkit-scrollbar-thumb { border-radius: 9999px; background: var(--app-border); }
+
+        .filtros .chip { flex: 0 0 150px; justify-content: center; }
+
+        .filtros-extra { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 20px; }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 40px;
+            padding: 6px 8px 6px 16px;
+            border: 1px solid var(--app-border);
+            border-radius: 9999px;
+            background: var(--app-surface);
+            color: var(--app-ink);
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 500;
+            letter-spacing: -0.014em;
+            box-shadow: var(--app-shadow-sm);
+            cursor: pointer;
+        }
+
+        .chip span {
+            display: inline-grid;
+            place-items: center;
+            min-width: 24px;
+            height: 24px;
+            padding: 0 7px;
+            border-radius: 9999px;
+            background: var(--app-bg);
+            color: var(--app-muted);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .chip.activo { border-color: var(--app-brand); background: var(--app-brand); color: var(--app-on-brand); }
+        .chip.activo span { background: rgba(0, 0, 0, 0.12); color: var(--app-on-brand); }
+
+        .selector {
+            min-height: 40px;
+            max-width: 280px;
+            padding: 6px 36px 6px 16px;
+            border: 1px solid var(--app-border);
+            border-radius: 9999px;
+            background-color: var(--app-surface);
+            color: var(--app-ink);
+            font-family: inherit;
+            font-size: 16px;
+            box-shadow: var(--app-shadow-sm);
+        }
+
+        /* Lista */
+        .tabla-contenedor {
+            padding: 8px 12px;
+            border-radius: 28px;
+            background: var(--app-surface);
+            box-shadow: var(--app-shadow-card);
+            overflow-x: auto;
+        }
+
+        .tabla-productos { width: 100%; border-collapse: collapse; }
+
+        .tabla-productos th {
+            padding: 12px;
+            border-bottom: 1px solid var(--app-border);
+            font-size: 12px;
+            font-weight: 500;
+            letter-spacing: -0.017em;
+            color: var(--app-muted);
+            white-space: nowrap;
+        }
+
+        .tabla-productos td {
+            padding: 12px;
+            border-bottom: 1px solid var(--app-border);
+            font-size: 14px;
+            line-height: 1.33;
+            letter-spacing: -0.014em;
+            vertical-align: middle;
+        }
+
+        .tabla-productos tbody tr:last-child td { border-bottom: 0; }
+
+        .producto-fila.inactivo td:not(.col-acc) { opacity: 0.55; }
+
+        /* Miniatura del producto. Fondo blanco fijo: las fotos son sobre blanco */
+        .prod-celda { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .prod-texto { min-width: 0; }
+
+        .prod-foto {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: #ffffff;
+            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+
+        .prod-foto img { width: 100%; height: 100%; padding: 4px; object-fit: contain; }
+        .prod-foto i { display: none; color: #9a9693; font-size: 22px; }
+        .prod-foto.sin-foto i { display: block; }
+
+        .prod-nombre { font-weight: 600; overflow-wrap: anywhere; }
+        .prod-meta { margin-top: 2px; font-size: 12px; font-weight: 500; letter-spacing: -0.017em; color: var(--app-muted); }
+
+        .etiqueta-inactivo {
+            display: inline-block;
+            margin-top: 4px;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            background: var(--app-bg);
+            color: var(--app-muted);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .precio-etq { display: block; font-size: 12px; font-weight: 500; color: var(--app-muted); }
+        .precio-val { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .precio-min { display: block; font-size: 12px; color: var(--app-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+        .interruptor { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; white-space: nowrap; }
+        .interruptor .form-check-input { width: 2.6em; height: 1.4em; margin: 0; cursor: pointer; }
+        .interruptor .form-check-input:checked { border-color: var(--disponible); background-color: var(--disponible); }
+        .interruptor .form-check-input:focus { box-shadow: var(--app-ring); }
+        .interruptor-texto { font-size: 13px; font-weight: 600; }
+        .interruptor-texto.si { color: var(--disponible); }
+        .interruptor-texto.no { color: var(--app-error-ink); }
+
+        .estado-pastilla { font-size: 13px; font-weight: 600; }
+        .estado-pastilla.si { color: var(--disponible); }
+        .estado-pastilla.no { color: var(--app-error-ink); }
+
+        /* Editar: en azul */
+
+        .estado-lista { padding: 40px 16px; color: var(--app-muted); font-size: 14px; text-align: center; }
+
+        /* Aviso flotante */
+        .aviso {
+            position: fixed;
+            left: 50%;
+            bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+            z-index: 1200;
+            max-width: calc(100% - 32px);
+            padding: 10px 20px;
+            border-radius: 9999px;
+            background: var(--app-ink);
+            color: var(--app-surface);
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: var(--app-shadow-lg);
+            transform: translateX(-50%);
+        }
+
+        .aviso.error { background: var(--app-error-ink); color: #ffffff; }
+
+        /* Formulario */
+        #dialogoProducto {
+            width: min(620px, calc(100% - 24px));
+            max-height: 90vh;
+            padding: 0;
+            border: 0;
+            border-radius: 28px;
+            background: var(--app-bg);
+            color: var(--app-ink);
+            box-shadow: var(--app-shadow-lg);
+            overflow-y: auto;
+        }
+
+        #dialogoProducto::backdrop { background: rgba(0, 0, 0, 0.45); }
+
+        .dlg-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 24px 24px 12px; }
+        .dlg-cabecera h3 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -0.05em; }
+
+        .dlg-cuerpo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 0 24px; }
+        /* Celular angosto: los campos se ajustan a la ventana en vez de ensancharla */
+        .dlg-cuerpo > *, .rejilla > *, .bloque { min-width: 0; }
+        .dlg-cuerpo input, .dlg-cuerpo select { min-width: 0; max-width: 100%; }
+
+        .bloque { padding: 16px; border-radius: 20px; background: var(--app-surface); box-shadow: var(--app-shadow-card); }
+        .bloque-titulo { margin: 0 0 12px; font-size: 14px; font-weight: 600; letter-spacing: -0.014em; }
+
+        .rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .rejilla .ancho { grid-column: 1 / -1; }
+
+        .campo label { display: block; margin: 0 0 6px 16px; font-size: 12px; font-weight: 500; letter-spacing: -0.017em; color: var(--app-muted); }
+
+        .campo input[type="text"],
+        .campo input[type="number"] {
+            display: block;
+            width: 100%;
+            height: 48px;
+            padding: 4px 16px;
+            border: 1px solid var(--app-field-border);
+            border-radius: 9999px;
+            background: var(--app-input);
+            color: var(--app-ink);
+            font-family: inherit;
+            font-size: 16px;
+            letter-spacing: -0.031em;
+            box-shadow: var(--app-shadow-sm);
+            outline: none;
+        }
+
+        .campo input:focus { border-color: var(--app-brand); box-shadow: var(--app-ring); }
+
+        .ayuda { margin: 6px 0 0 16px; font-size: 12px; color: var(--app-muted); }
+        .ayuda.aviso-costo { color: var(--app-error-ink); font-weight: 500; }
+
+        .opciones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+        .opciones > *, .opciones .interruptor > span { min-width: 0; }
+        .opciones .interruptor { justify-content: space-between; width: 100%; font-size: 14px; font-weight: 500; white-space: normal; }
+
+        .vista-previa {
+            display: grid;
+            place-items: center;
+            width: 96px;
+            height: 96px;
+            margin-top: 8px;
+            border-radius: 20px;
+            background: #ffffff;
+            color: #64748b;
+            font-size: 12px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .vista-previa img { width: 100%; height: 100%; padding: 6px; object-fit: contain; }
+
+        .dlg-error { padding: 10px 16px; border-radius: 20px; background: var(--app-error-tint); color: var(--app-error-ink); font-size: 14px; }
+
+        .dlg-pie { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 16px 24px 24px; }
+        .dlg-pie-derecha { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; min-width: 0; }
+        /* Celular angosto: Desactivar ocupa su fila y Cancelar / Guardar se reparten la de abajo */
+        @media (max-width: 480px) {
+            .dlg-pie > .boton { width: 100%; }
+            .dlg-pie-derecha { width: 100%; margin-left: 0; }
+            .dlg-pie-derecha .boton { flex: 1 1 0; }
+        }
+
+        @media (max-width: 767.98px) {
+            .pagina { padding: 20px 16px 96px; }
+            .intro { align-items: flex-start; }
+            .selector { flex: 1 1 140px; max-width: none; }
+
+            /* La tabla pasa a tarjetas */
+            .tabla-contenedor { padding: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+            .tabla-productos, .tabla-productos tbody { display: block; }
+            .tabla-productos thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+            .tabla-productos tbody { display: grid; gap: 12px; }
+            .tabla-productos tbody tr { display: block; }
+            .tabla-productos tbody td { display: block; padding: 0; border: 0; }
+
+            .tabla-productos tr.producto-fila {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+                padding: 16px;
+                border-radius: 28px;
+                background: var(--app-surface);
+                box-shadow: var(--app-shadow-card);
+            }
+
+            .producto-fila td:nth-child(1) { grid-column: 1 / -1; }
+            .producto-fila .col-disp { grid-column: 1 / 2; align-self: center; }
+            .producto-fila .col-acc { grid-column: 2 / 3; text-align: right; }
+            .rejilla { grid-template-columns: minmax(0, 1fr); }
+            .dlg-cabecera { padding: 20px 16px 12px; }
+            .dlg-cuerpo { padding: 0 16px; }
+            .dlg-pie { padding: 16px 16px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="app-barra">
+        <div class="app-barra-contenido">
+            <div data-cabecera data-titulo="Productos" data-activa="productos"></div>
+        </div>
+    </header>
+    <script src="./js/cabecera.js"></script>
+
+    <main class="pagina">
+        <section class="intro">
+            <div>
+                <h2>Lista de productos</h2>
+                <p id="resumenProductos">Precios, disponibilidad y propiedad de cada producto.</p>
+            </div>
+            <button type="button" id="btnNuevoProducto" class="boton boton-marca" hidden>
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto
+            </button>
+        </section>
+
+        <div class="buscador">
+            <input type="search" id="buscarProducto" placeholder="Buscar producto" aria-label="Buscar producto" autocomplete="off">
+            <i class="bi bi-search" aria-hidden="true"></i>
+        </div>
+
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por estado">
+            <button type="button" class="chip activo" data-filtro="todos">Todos <span data-cuenta="todos">0</span></button>
+            <button type="button" class="chip" data-filtro="disponibles">Disponibles <span data-cuenta="disponibles">0</span></button>
+            <button type="button" class="chip" data-filtro="sinstock">Sin stock <span data-cuenta="sinstock">0</span></button>
+            <button type="button" class="chip" data-filtro="inactivos">Inactivos <span data-cuenta="inactivos">0</span></button>
+        </div>
+
+        <div class="filtros-extra">
+            <select id="filtroCategoria" class="selector" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option></select>
+            <select id="filtroPropiedad" class="selector" aria-label="Filtrar por propiedad"><option value="">Todas las propiedades</option></select>
+        </div>
+
+        <div class="tabla-contenedor">
+            <table class="tabla-productos">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Paquete</th>
+                        <th>Unidad</th>
+                        <th>Disponibilidad</th>
+                        <th class="text-end"><span class="visually-hidden">Acciones</span></th>
+                    </tr>
+                </thead>
+                <tbody id="listaProductos"></tbody>
+            </table>
+        </div>
+    </main>
+
+    <dialog id="dialogoProducto" aria-labelledby="tituloDialogo"></dialog>
+    <div id="aviso" class="aviso" role="status" hidden></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+    <script src="./js/supabase-config.js"></script>
+    <script src="./js/data.js"></script>
+    <script src="./js/productos.js"></script>
+</body>
+</html>

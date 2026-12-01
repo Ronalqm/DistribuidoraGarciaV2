@@ -1,0 +1,167 @@
+/* =====================================================================
+   NOTA DE VENTA / GARANTÍA - ticket de 80 mm
+   El ticket (#ticket) es el mismo en pantalla, en el PDF y al imprimir:
+   mide 80 mm de ancho, con 4 mm de margen a cada lado (72 mm útiles,
+   el área de impresión de una térmica de 80 mm). Todo en negro puro,
+   porque la impresora térmica no imprime colores ni grises limpios.
+   ===================================================================== */
+
+body {
+    margin: 0;
+    background: var(--app-bg);
+    color: var(--app-ink);
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding-bottom: 110px;
+}
+
+.nota-pagina {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 16px;
+}
+
+.ticket-marco {
+    max-width: 100%;
+    border-radius: 6px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+    overflow: hidden;
+}
+
+.nota-ayuda { margin: 0; font-size: 12px; color: var(--app-muted); }
+
+/* ------------------------------------------------------------------ ticket */
+.ticket {
+    box-sizing: border-box;
+    width: 80mm;
+    padding: 5mm 4mm 6mm;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'Inter', Arial, Helvetica, sans-serif;
+    font-size: 12px;
+    line-height: 1.35;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.ticket * { box-sizing: border-box; margin: 0; padding: 0; }
+
+.t-vacio { padding: 8mm 0; text-align: center; }
+
+.t-cabecera { text-align: center; }
+.t-logo { display: block; width: 18mm; height: 18mm; margin: 0 auto 2mm; object-fit: contain; }
+.t-empresa { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; }
+.t-documento {
+    display: inline-block;
+    margin-top: 1.5mm;
+    padding: 0.6mm 3mm;
+    border: 1.5px solid #000000;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.t-separador { margin: 3mm 0; border-top: 1px dashed #000000; }
+
+.t-datos { display: grid; gap: 1mm; }
+.t-dato { display: flex; justify-content: space-between; gap: 3mm; }
+.t-dato span:last-child { font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+
+.t-columnas {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 1.5mm;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.t-items { display: grid; gap: 2.5mm; list-style: none; }
+.t-nombre { font-weight: 700; overflow-wrap: anywhere; }
+.t-linea { display: flex; justify-content: space-between; align-items: baseline; gap: 3mm; }
+.t-linea span:last-child { font-weight: 700; white-space: nowrap; }
+
+.t-resumen { display: flex; justify-content: space-between; font-size: 11px; }
+
+.t-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 3mm;
+    margin-top: 2mm;
+    padding: 2mm 0;
+    border-top: 1.5px solid #000000;
+    border-bottom: 1.5px solid #000000;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.t-estado { font-size: 10px; font-weight: 700; }
+.t-nota { margin-top: 2mm; font-size: 11px; overflow-wrap: anywhere; }
+
+/* Préstamo: espacio para firmar en el papel */
+.t-firma { margin-top: 12mm; text-align: center; font-size: 10px; }
+.t-firma span { display: block; width: 70%; margin: 0 auto 1mm; border-top: 1px solid #000000; }
+
+.t-pie { text-align: center; font-size: 11px; }
+.t-pie strong { display: block; margin-bottom: 1mm; font-size: 12px; }
+.t-pie p + p { margin-top: 1mm; }
+
+/* ---------------------------------------------------------------- acciones */
+.barra-acciones {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 999;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    background: var(--app-surface);
+    border-top: 1px solid var(--app-border);
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 520px) {
+    /* En el celular: ícono arriba y texto abajo, 4 en fila. Si algún texto no entra
+       (pantalla angosta o letra grande del teléfono), nota.js pasa la barra a 2 × 2 */
+    .barra-acciones {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        padding-right: 10px;
+        padding-left: 10px;
+    }
+    .barra-acciones .boton {
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        min-height: 56px;
+        height: auto;
+        padding: 6px 4px;
+        border-radius: 16px;
+        font-size: 12px;
+        line-height: 1.15;
+        white-space: nowrap;
+    }
+    .barra-acciones.dos-filas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .barra-acciones.dos-filas .boton { flex-direction: row; gap: 8px; min-height: 48px; white-space: normal; }
+    .barra-acciones .boton .bi { font-size: 1.5em; }
+}
+
+/* =====================================================================
+   IMPRESIÓN: solo el ticket, a 80 mm, sin márgenes ni sombras
+   ===================================================================== */
+@media print {
+    html, body { width: 80mm; margin: 0 !important; padding: 0 !important; background: #ffffff !important; }
+    .app-barra, .barra-acciones, .nota-ayuda { display: none !important; }
+    .nota-pagina { display: block; padding: 0 !important; }
+    .ticket-marco { border-radius: 0; box-shadow: none; overflow: visible; }
+}

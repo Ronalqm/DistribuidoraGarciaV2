@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Distribuidora Garcia</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./image/logo-256.png">
+  <link rel="apple-touch-icon" sizes="256x256" href="./image/logo-256.png">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Garcia">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rethink+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       DISEÑO "SHOP": lienzo gris claro, tarjetas blancas flotantes
+       de 28px, controles en píldora y un único acento (naranja).
+       ========================================================= */
+
+    /* VARIABLES - MODO CLARO (se mantienen los nombres originales) */
+    :root {
+      --bg-main: #f8fafc;
+      --card-bg: #ffffff;
+      --text-dark: #1e293b;
+      --text-muted: #64748b;
+      --primary-color: #2563eb;
+      --input-bg: #ffffff;
+      --footer-bg: #f1f5f9;
+      --precio-bg: #f8fafc;
+      --primary-light: #dbeafe;
+      --border-color: #e2e8f0;
+      --plomo-accent: #64748b;
+
+      /* Acento de marca */
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --brand-ink: #1e40af;
+      --brand-glow: rgba(37, 99, 235, 0.34);
+      --on-brand: #ffffff;
+      --wa: #25d366;
+      --wa-dark: #1ebe5b;
+
+      /* Superficies y sombras */
+      --field-border: rgba(100, 116, 139, 0.18);
+      --img-tile: #ffffff;
+      --tile-ring: rgba(15, 23, 42, 0.07);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-card: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -2px rgba(15, 23, 42, 0.1);
+      --shadow-lg: 0 4px 24px rgba(15, 23, 42, 0.12);
+
+      --radius-card: 28px;
+      --radius-inner: 20px;
+      --page-max-width: 1200px;
+    }
+
+    /* VARIABLES - MODO OSCURO */
+    body.dark-mode,
+    html:has(body.dark-mode) {
+      --bg-main: #0f172a;
+      --card-bg: #1e293b;
+      --text-dark: #f1f5f9;
+      --text-muted: #94a3b8;
+      --input-bg: #334155;
+      --footer-bg: #111827;
+      --precio-bg: rgba(255, 255, 255, 0.05);
+      --primary-light: #1e3a8a;
+      --border-color: #334155;
+      --plomo-accent: #94a3b8;
+
+      --brand-ink: #93c5fd;
+      --field-border: rgba(148, 163, 184, 0.18);
+      --img-tile: #ffffff;
+      --tile-ring: transparent;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+      --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.5);
+      --shadow-lg: 0 4px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Bootstrap sigue el tema (modales, .text-muted, etc.) */
+    body {
+      --bs-body-bg: var(--bg-main);
+      --bs-body-color: var(--text-dark);
+      --bs-secondary-color: var(--text-muted);
+      --bs-border-color: var(--border-color);
+    }
+
+    /* ---------- BASE ---------- */
+    html, body {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      background: var(--bg-main);
+      font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      letter-spacing: -0.02em;
+      -webkit-font-smoothing: antialiased;
+    }
+    html { height: 100dvh; overflow: hidden; }
+    body {
+      height: 100%;
+      overflow-y: auto;            /* scroll nativo */
+      -webkit-overflow-scrolling: touch;
+      color: var(--text-dark) !important;
+      background: var(--bg-main) !important;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    .main-wrapper {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-principal {
+      border: none;
+      border-radius: 0 !important;
+      box-shadow: none;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: transparent !important;
+    }
+    .card-main-body {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      padding: 16px;
+    }
+
+    /* ---------- CABECERA ---------- */
+    .header-fijo {
+      flex-shrink: 0;
+      background: var(--bg-main) !important;
+      padding: 0 max(4px, calc((100% - var(--page-max-width)) / 2)) 4px;
+    }
+
+    .titulo {
+      font-weight: 600;
+      color: var(--text-dark);
+      letter-spacing: -0.05em;
+    }
+    body.dark-mode .titulo { color: var(--text-dark) !important; }
+
+    #logoAccesoPos {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    /* Buscador en píldora con botón circular naranja */
+    .header-fijo .col-8 {
+      flex: 1 1 auto;
+      width: auto;
+      max-width: 640px;
+      margin: 0 14px;
+      min-width: 0;
+    }
+    .search-wrapper {
+      position: relative;
+      flex-grow: 1;
+    }
+    .search-wrapper i {
+      position: absolute;
+      right: 4px;
+      left: auto;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--brand);
+      color: var(--on-brand);
+      font-size: 16px;
+      box-shadow: 0 4px 24px var(--brand-glow);
+      pointer-events: none;
+    }
+
+    .form-control, .form-select {
+      font-family: inherit;
+      color: var(--text-dark) !important;
+      background-color: var(--input-bg) !important;
+      border: 1px solid var(--field-border) !important;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    #buscar.form-control {
+      height: 48px;
+      padding: 4px 56px 4px 20px;
+      border-radius: 9999px;
+      font-size: 17px;
+      letter-spacing: -0.031em;
+      -webkit-appearance: textfield;
+      appearance: textfield;
+    }
+    #buscar.form-control::placeholder { color: var(--text-muted) !important; opacity: 1; }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--brand) !important;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+      outline: none;
+    }
+    input[type="search"]::-webkit-search-cancel-button {
+      -webkit-appearance: searchfield-cancel-button;
+      cursor: pointer;
+    }
+
+    /* Botón de tema: círculo blanco con sombra suave */
+    #toggleTheme {
+      position: relative;
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 50% !important;
+      background: var(--card-bg);
+      color: var(--text-dark);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+      font-size: 17px;
+      transition: transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    #toggleTheme:hover,
+    #toggleTheme:focus-visible {
+      background: var(--card-bg);
+      color: var(--brand-ink);
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+    #toggleTheme .icono-sol { display: none; }
+    body.dark-mode #toggleTheme .icono-luna { display: none; }
+    body.dark-mode #toggleTheme .icono-sol { display: inline-block; }
+
+    /* Fila contador + orden */
+    .fila-filtros { gap: 10px; }
+    .filtro-contador { flex: 0 1 auto; min-width: 0; }
+    .filtro-orden { flex: 0 1 280px; min-width: 0; }
+
+    .badge-total {
+      display: inline-block;
+      background: var(--primary-light) !important;
+      color: var(--brand-ink) !important;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.014em;
+      padding: 8px 16px;
+      border-radius: 9999px;
+    }
+
+    #ordenarPrecio.form-select {
+      height: 44px;
+      padding: 0 40px 0 18px;
+      border-radius: 9999px;
+      font-size: 14px;
+      letter-spacing: -0.014em;
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+      background-position: right 16px center;
+      background-size: 14px 10px;
+    }
+    body.dark-mode #ordenarPrecio.form-select {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23f5f3f2' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    }
+    #ordenarPrecio option { background: var(--input-bg); color: var(--text-dark); }
+
+    /* ---------- CATEGORÍAS (chips en píldora) ---------- */
+    .categorias-container {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 4px 14px;
+      margin-bottom: 4px;
+      flex-shrink: 0;
+      scrollbar-width: thin;
+    }
+    .categorias-container::-webkit-scrollbar { height: 4px; }
+    .categorias-container::-webkit-scrollbar-thumb {
+      background: var(--border-color);
+      border-radius: 9999px;
+    }
+
+    .btn-categoria {
+      flex: 0 0 auto;
+      min-width: 96px;
+      max-width: 200px;
+      padding: 9px 18px;
+      border: 1px solid var(--border-color);
+      border-radius: 9999px;
+      background: var(--card-bg);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.014em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.2s ease;
+    }
+    .btn-categoria:hover {
+      background: var(--bg-main);
+      border-color: var(--field-border);
+      color: var(--text-dark);
+    }
+    .btn-categoria.activa {
+      color: var(--on-brand) !important;
+      background: var(--brand) !important;
+      border-color: var(--brand) !important;
+      box-shadow: 0 4px 14px var(--brand-glow);
+    }
+    body.dark-mode .btn-categoria { background: var(--card-bg); color: var(--text-dark); border-color: var(--border-color); }
+    body.dark-mode .btn-categoria:hover { background: var(--input-bg); border-color: var(--brand); color: var(--text-dark); }
+    body.dark-mode .btn-categoria.activa { color: var(--on-brand) !important; }
+
+    /* ---------- LISTADO ---------- */
+    .productos-scroll {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 8px max(4px, calc((100% - var(--page-max-width)) / 6)) 24px;
+    }
+    #productosContainer {
+      --bs-gutter-x: 12px;
+      --bs-gutter-y: 12px;
+    }
+
+    /* Tarjeta flotante: 28px, sin borde, sombra doble */
+    .producto-card {
+      position: relative;
+      height: 100%;
+      padding: 8px;
+      border: 0 !important;
+      border-radius: var(--radius-card);
+      background: var(--card-bg) !important;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .producto-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .producto-card.sin-stock { opacity: 0.65; }
+
+    .badge-sin-stock {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 1;
+      background: var(--text-dark) !important;
+      color: var(--card-bg) !important;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      padding: 5px 10px;
+      border-radius: 9999px;
+    }
+
+    /* Imagen con radio interior 20px: deja un marco blanco visible */
+    .producto-imagen {
+      display: block;
+      width: 100%;
+      height: 130px;
+      object-fit: contain;
+      background: var(--img-tile);
+      padding: 10px;
+      border: 0;
+      border-radius: var(--radius-inner);
+      outline-offset: -1px;
+    }
+    @media (min-width: 768px) {
+      .producto-imagen { height: 190px; padding: 15px; }
+    }
+
+    .producto-nombre {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-dark);
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: normal;
+      height: 35px;
+    }
+
+    .precio-container {
+      background: var(--precio-bg) !important;
+      border-radius: 16px;
+      padding: 8px 12px;
+    }
+    .precio-fila {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .precio-tag {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .precio-monto {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--brand-ink);
+    }
+    .descuento-antiguo {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+    .precio-color,
+    body.dark-mode .precio-color {
+      color: var(--text-dark) !important;
+      font-weight: 600;
+    }
+
+    /* Esqueleto de carga del catálogo */
+    :root { --esqueleto: #e6e8ea; --esqueleto-brillo: #f4f5f6; }
+    body.dark-mode, html:has(body.dark-mode) { --esqueleto: #273449; --esqueleto-brillo: #334155; }
+
+    .esqueleto-linea,
+    .esqueleto-imagen {
+      display: block;
+      background: linear-gradient(90deg, var(--esqueleto) 25%, var(--esqueleto-brillo) 37%, var(--esqueleto) 63%);
+      background-size: 400% 100%;
+      animation: esqueleto-brillo 1.4s ease infinite;
+    }
+    .esqueleto-linea { max-width: 100%; height: 12px; border-radius: 9999px; }
+    .esqueleto-imagen { height: 130px; border-radius: var(--radius-inner); }
+    @media (min-width: 768px) { .esqueleto-imagen { height: 190px; } }
+    .producto-card.esqueleto { pointer-events: none; }
+    @keyframes esqueleto-brillo {
+      from { background-position: 100% 50%; }
+      to { background-position: 0 50%; }
+    }
+
+    .loading {
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    /* ---------- FOOTER: banda oscura redondeada ---------- */
+    .footer-moderno {
+      margin-top: 2rem;
+      background-color: var(--footer-bg) !important;
+      color: var(--text-dark) !important;
+      border: 0 !important;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+    }
+    .footer-moderno .container { max-width: 100%; }
+    .footer-moderno i {
+      margin-right: 8px;
+      color: var(--brand);
+    }
+    .footer-moderno p.small {
+      font-family: "Rethink Sans", sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      color: var(--text-muted) !important;
+    }
+    .footer-moderno h6,
+    body.dark-mode .footer-moderno h6 {
+      color: var(--brand-ink) !important;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+    }
+    .footer-moderno .d-flex span,
+    body.dark-mode .footer-moderno .d-flex span {
+      color: var(--text-dark) !important;
+      font-weight: 400 !important;
+    }
+    body.dark-mode .footer-moderno p.small { color: var(--text-muted) !important; }
+
+    #logoFooter {
+      width: 80px;
+      height: 80px;
+      padding: 8px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: var(--radius-inner);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .btn-footer-claro,
+    .btn-footer-naranja {
+      font-weight: 600;
+      letter-spacing: -0.014em;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+    .btn-footer-claro { background: var(--wa); border-color: var(--wa); color: #ffffff; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35); }
+    .btn-footer-claro:hover { background: var(--wa-dark); border-color: var(--wa-dark); color: #ffffff; transform: translateY(-1px); }
+    .btn-footer-naranja { background: var(--brand); color: var(--on-brand); box-shadow: 0 4px 14px var(--brand-glow); }
+    .btn-footer-naranja:hover { background: var(--brand-dark); color: var(--on-brand); transform: translateY(-1px); }
+    .btn-footer-claro i,
+    .btn-footer-naranja i { color: inherit; margin-right: 4px; }
+
+    /* ---------- MODALES ---------- */
+    #productoModal .modal-content,
+    #loginPosModal .modal-content {
+      background: var(--card-bg);
+      color: var(--text-dark);
+      border: 0;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+    .modal .text-muted { color: var(--text-muted) !important; }
+    body.dark-mode .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
+
+    #modalImagen {
+      display: block;
+      width: calc(100% - 24px);
+      height: 200px;
+      margin: 12px 12px 0;
+      object-fit: contain;
+      background: var(--img-tile);
+      padding: 15px;
+      border-radius: var(--radius-inner);
+      outline-offset: -1px;
+    }
+    #modalNombre {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.2;
+    }
+    #modalUnidades { font-size: 14px; letter-spacing: -0.014em; }
+
+    .modal-precio {
+      border: 0;
+      border-radius: 20px;
+      background: var(--precio-bg);
+      color: var(--text-dark);
+    }
+    .modal-precio-oferta { background: var(--primary-light); }
+    .modal-precio-etiqueta {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .modal-precio-oferta .modal-precio-etiqueta { color: var(--brand-ink); }
+    .modal-precio-sub {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .modal-precio-monto {
+      display: block;
+      margin-top: 4px;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      color: var(--text-dark);
+    }
+    .modal-precio-oferta .modal-precio-monto { color: var(--brand-ink); }
+
+    .btn-whatsapp {
+      background: var(--wa);
+      border: 1px solid var(--wa);
+      color: #ffffff;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      box-shadow: 0 4px 24px rgba(37, 211, 102, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn-whatsapp:hover,
+    .btn-whatsapp:focus-visible {
+      background: var(--wa-dark);
+      border-color: var(--wa-dark);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* PIN: círculos con la misma gramática de píldora */
+    .modal-title { font-weight: 600; letter-spacing: -0.04em; }
+    #loginPosModal img.logo-modal {
+      width: 70px;
+      height: 70px;
+      object-fit: contain;
+      border-radius: 20px;
+      box-shadow: var(--shadow-sm);
+      background: #ffffff;
+      padding: 6px;
+    }
+    .pin-input.form-control {
+      width: clamp(34px, 12vw, 46px);
+      height: auto;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      border-radius: 25% !important;
+      border: 1px solid var(--field-border) !important;
+      background-color: var(--bg-main) !important;
+      color: var(--text-dark) !important;
+      font-size: 1.3rem;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: none;
+      transition: all 0.2s ease-in-out;
+    }
+    .pin-input.form-control:focus {
+      border-color: var(--brand) !important;
+      background-color: var(--card-bg) !important;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2) !important;
+    }
+
+    /* Login: campos y botón en píldora, sin peso mayor a 600 */
+    #accesoTitulo { letter-spacing: -0.05em; }
+    #accesoSubtitulo { font-size: 14px; letter-spacing: -0.014em; }
+
+    #formLoginPos {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #formLoginPos .form-label {
+      display: block;
+      margin: 0 0 6px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.014em;
+      color: var(--text-dark);
+    }
+    #formLoginPos .form-control {
+      height: 48px;
+      padding: 4px 20px;
+      border-radius: 9999px;
+      font-size: 16px;
+      letter-spacing: -0.031em;
+    }
+    /* El autocompletado del navegador no debe pintar su propio fondo */
+    #formLoginPos .form-control:-webkit-autofill {
+      -webkit-text-fill-color: var(--text-dark);
+      box-shadow: 0 0 0 1000px var(--input-bg) inset, var(--shadow-sm);
+    }
+    #formLoginPos .form-control:-webkit-autofill:focus {
+      box-shadow: 0 0 0 1000px var(--input-bg) inset, 0 0 0 4px rgba(37, 99, 235, 0.18);
+    }
+
+    #btnLoginPos,
+    #btnActivarBiometria {
+      height: 48px;
+      margin-top: 8px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 9999px;
+      background: var(--brand);
+      color: var(--on-brand);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.031em;
+      box-shadow: 0 4px 24px var(--brand-glow);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    #btnLoginPos:hover,
+    #btnLoginPos:focus-visible,
+    #btnActivarBiometria:hover,
+    #btnActivarBiometria:focus-visible {
+      background: var(--brand-dark);
+      color: var(--on-brand);
+      transform: translateY(-1px);
+    }
+    #btnUsarBiometria {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      height: 48px;
+      margin-bottom: 4px;
+      border: 1px solid var(--field-border);
+      border-radius: 9999px;
+      background: var(--input-bg);
+      color: var(--text-dark);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.031em;
+      box-shadow: var(--shadow-sm);
+    }
+    #btnUsarBiometria i,
+    .biometria-icono { color: var(--brand-ink); }
+    .biometria-icono {
+      display: grid;
+      place-items: center;
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      font-size: 36px;
+    }
+
+    #btnLoginPos:disabled,
+    #btnActivarBiometria:disabled {
+      background: var(--brand);
+      color: var(--on-brand);
+      opacity: 0.65;
+      transform: none;
+    }
+
+    #loginPosError {
+      border: 0;
+      border-radius: 20px;
+      background: rgba(220, 38, 38, 0.1);
+      color: #b91c1c;
+    }
+    body.dark-mode #loginPosError { color: #fca5a5; }
+
+    /* Animación de error (sacudida) */
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+      100% { transform: translateX(0); }
+    }
+    .shake-anim { animation: shake 0.4s ease-in-out; }
+
+    /* ---------- RESPONSIVO ---------- */
+    @media (max-width: 767.98px) {
+      .card-main-body { padding: 12px; }
+      .producto-card { border-radius: 24px; padding: 6px; }
+      .producto-imagen { border-radius: 18px; }
+      .footer-moderno { border-radius: 24px; }
+    }
+    @media (max-width: 575.98px) {
+      #logoAccesoPos { width: 44px; height: 44px; border-radius: 12px; }
+      .header-fijo .col-8 { margin: 0 10px; }
+      #buscar.form-control { height: 44px; font-size: 17px; padding-right: 52px; }
+      .search-wrapper i { width: 36px; height: 36px; }
+      #toggleTheme { width: 40px; height: 40px; }
+      .filtro-orden { flex-basis: 220px; }
+      .badge-total { font-size: 12px; padding: 7px 12px; }
+      #modalImagen { height: 170px; }
+      .modal-precio-monto { font-size: 20px; }
+      .footer-moderno .row.justify-content-center .col-auto { width: 100%; }
+      .footer-moderno .row.justify-content-center .btn { width: 100%; padding-top: 10px; padding-bottom: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="main-wrapper">
+  <div class="card card-principal">
+    <div class="card-main-body">
+
+      <div class="header-fijo">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="titulo mb-0 d-flex align-items-center gap-2">
+            <img id="logoAccesoPos" src="./image/logo-256.png" alt="Logo">
+          </h2>
+          <div class="col-8">
+            <div class="search-wrapper">
+              <i class="bi bi-search"></i>
+              <input type="search" id="buscar" class="form-control" placeholder="Buscar productos" autocomplete="off">
+            </div>
+          </div>
+          <button id="toggleTheme" class="btn btn-sm btn-outline-warning rounded-circle" aria-label="Cambiar tema">
+            <i class="bi bi-moon-fill icono-luna"></i><i class="bi bi-sun-fill icono-sol"></i>
+          </button>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mb-3 fila-filtros">
+
+          <div class="filtro-contador">
+            <span class="badge badge-total w-100 text-truncate" id="contadorProductos">0 productos</span>
+          </div>
+
+          <div class="filtro-orden">
+            <select id="ordenarPrecio" class="form-select w-100">
+              <option value="">Ordenar por: Nombre</option>
+              <option value="menorMayor">Precio: Menor a Mayor</option>
+              <option value="mayorMenor">Precio: Mayor a Menor</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="categorias-container" id="categoriasBotones"></div>
+      </div>
+
+      <div class="productos-scroll">
+        <div id="productosContainer" class="row g-2 m-0">
+          <div class="visually-hidden" role="status">Cargando catálogo de productos...</div>
+          <div class="col-6 col-md-4 col-lg-3 col-xl-2 p-1" aria-hidden="true">
+            <div class="card producto-card esqueleto">
+              <span class="esqueleto-imagen"></span>
+              <div class="card-body p-2 d-flex flex-column gap-2">
+                <div><span class="esqueleto-linea" style="width: 85%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 55%;"></span></div></div>
+                <div class="precio-container"><span class="esqueleto-linea"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-3 col-xl-2 p-1" aria-hidden="true">
+            <div class="card producto-card esqueleto">
+              <span class="esqueleto-imagen"></span>
+              <div class="card-body p-2 d-flex flex-column gap-2">
+                <div><span class="esqueleto-linea" style="width: 85%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 55%;"></span></div></div>
+                <div class="precio-container"><span class="esqueleto-linea"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-3 col-xl-2 p-1" aria-hidden="true">
+            <div class="card producto-card esqueleto">
+              <span class="esqueleto-imagen"></span>
+              <div class="card-body p-2 d-flex flex-column gap-2">
+                <div><span class="esqueleto-linea" style="width: 85%;"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 55%;"></span></div></div>
+                <div class="precio-container"><span class="esqueleto-linea"></span><div class="mt-2"><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-3 col-xl-2 p-1" aria-hidden="true">
+            <div class="card producto-card esqueleto">
+              <span class="esqueleto-imagen"></span>
+              <div class="card-body p-2 d-flex flex-column gap-2">
+                <div><span class="esqueleto-linea" style="width: 85%;"></span><div class="mt-2><span class="esqueleto-linea" style="width: 55%;"></span></div></div>
+                <div class="precio-container"><span class="esqueleto-linea"></span><div class="mt-2><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-3 col-xl-2 p-1" aria-hidden="true">
+            <div class="card producto-card esqueleto">
+              <span class="esqueleto-imagen"></span>
+              <div class="card-body p-2 d-flex flex-column gap-2">
+                <div><span class="esqueleto-linea" style="width: 85%;"></span><div class="mt-2><span class="esqueleto-linea" style="width: 55%;"></span></div></div>
+                <div class="precio-container"><span class="esqueleto-linea"></span><div class="mt-2><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-3 col-xl-2 p-1" aria-hidden="true">
+            <div class="card producto-card esqueleto">
+              <span class="esqueleto-imagen"></span>
+              <div class="card-body p-2 d-flex flex-column gap-2">
+                <div><span class="esqueleto-linea" style="width: 85%;"></span><div class="mt-2><span class="esqueleto-linea" style="width: 55%;"></span></div></div>
+                <div class="precio-container"><span class="esqueleto-linea"></span><div class="mt-2><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-lg-3 col-xl-2 p-1" aria-hidden="true">
+            <div class="card producto-card esqueleto">
+              <span class="esqueleto-imagen"></span>
+              <div class="card-body p-2 d-flex flex-column gap-2">
+                <div><span class="esqueleto-linea" style="width: 85%;"></span><div class="mt-2><span class="esqueleto-linea" style="width: 55%;"></span></div></div>
+                <div class="precio-container"><span class="esqueleto-linea"></span><div class="mt-2><span class="esqueleto-linea" style="width: 75%;"></span></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="footer-moderno">
+          <div class="container py-4">
+            <div class="row text-center">
+
+              <div class="col-12 col-md-4 mb-4 d-flex flex-column align-items-center">
+                <img id="logoFooter" src="./image/logo-256.png" alt="Logo">
+                <p class="small text-muted mt-2 mb-0" style="font-family: 'Rethink Sans', sans-serif; font-weight: 600;">
+                  Garcia para refrescarte
+                </p>
+              </div>
+
+              <div class="col-12 col-md-4 mb-4">
+                <h6 class="text-uppercase fw-bold text-dark small mb-2">CONTACTOS</h6>
+                <div class="d-flex flex-column align-items-center gap-1 small">
+                  <span><i class="bi bi-whatsapp"></i> 68266950 - 70577785 - 69878429</span>
+                  <span><i class="bi bi-envelope"></i> ronalqm@gmail.com</span>
+                </div>
+              </div>
+
+              <div class="col-12 col-md-4 mb-4">
+                <h6 class="text-uppercase fw-bold text-dark small mb-2">UBICACIÓN</h6>
+                <div class="d-flex flex-column align-items-center gap-1 small">
+                  <span><i class="bi bi-geo-alt"></i> Av. 9, Nro 205, Zona Caluyo</span>
+                  <span class="text-primary fw-semibold"><i class="bi bi-clock"></i> Lun-Vie 12:00-21:00 | Sáb-Dom 07:00-21:30</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-3 justify-content-center gap-2">
+              <div class="col-auto">
+                <a href="https://wa.me/59168266950?text=Hola%20Distribuidora%20Garcia,%20me%20gustaria%20realizar%20un%20pedido"
+                    class="btn btn-sm px-4 btn-footer-claro">
+                    <i class="bi bi-whatsapp"></i> Escríbenos
+                </a>
+              </div>
+              <div class="col-auto">
+                <a href="https://maps.app.goo.gl/8qwkKgwgeaYfnnRG8"
+                    target="_blank"
+                    class="btn btn-sm px-4 btn-footer-naranja">
+                    <i class="bi bi-geo-alt"></i> Cómo llegar
+                </a>
+              </div>
+            </div>
+
+            <div class="row mt-4 mb-2">
+              <div class="col-12 text-center">
+                <p class="small text-muted" style="font-size: 11px;">
+                  &copy; 2026 Distribuidora Garcia - El Alto, Bolivia <br>
+                  Versión: <span id="appVersion"></span>
+                </p>
+              </div>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="productoModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body p-0">
+        <img id="modalImagen" src="" alt="Producto">
+        <div class="p-4">
+          <h4 id="modalNombre" class="mb-1"></h4>
+          <p id="modalUnidades" class="text-muted mb-3"></p>
+
+          <div class="row g-2">
+
+           <div class="col-6">
+            <div class="card h-100 modal-precio">
+              <div class="card-body p-2 text-center">
+                <small class="modal-precio-etiqueta">PRECIO REGULAR</small>
+                <span class="modal-precio-sub">Por paquete</span>
+                <span id="modalPrecioNormal" class="modal-precio-monto"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6" id="cardDescuento">
+            <div class="card h-100 modal-precio modal-precio-oferta">
+              <div class="card-body p-2 text-center">
+                <small class="modal-precio-etiqueta">OFERTA ESPECIAL</small>
+                <span class="modal-precio-sub">Por cantidad</span>
+                <span id="modalPrecioDescuento" class="modal-precio-monto"></span>
+              </div>
+            </div>
+          </div>
+
+          </div>
+
+          <a id="btnPedirWhatsapp" href="#" target="_blank"
+             class="btn btn-whatsapp w-100 py-3 mt-4 rounded-pill">
+             <i class="bi bi-whatsapp"></i> Pedir por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- MODAL DE ACCESO AL POS (correo + contraseña, Supabase Auth) -->
+<div class="modal fade" id="loginPosModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable mx-auto" style="max-width: 360px; width: 90%;">
+    <div class="modal-content p-2">
+      <div class="modal-header border-0 pb-0 justify-content-end">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body text-center pt-0 pb-4 px-3">
+        <div class="mb-3">
+          <img class="logo-modal" src="./image/logo-256.png" alt="Logo Garcia">
+        </div>
+
+        <h5 id="accesoTitulo" class="modal-title mb-1" style="font-size: 1.25rem;">Acceso al POS</h5>
+        <p id="accesoSubtitulo" class="text-muted small mb-3">Ingresa con tu usuario</p>
+
+        <div id="loginPosError" class="alert alert-danger py-2 d-none mb-3 small" role="alert"></div>
+
+        <div id="vistaPin" class="d-none">
+          <div id="pinContainer" class="d-flex justify-content-center gap-1 gap-sm-2 mb-3">
+            <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="form-control text-center pin-input" autocomplete="off" aria-label="Dígito 1 del PIN">
+            <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="form-control text-center pin-input" autocomplete="off" aria-label="Dígito 2 del PIN">
+            <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="form-control text-center pin-input" autocomplete="off" aria-label="Dígito 3 del PIN">
+            <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="form-control text-center pin-input" autocomplete="off" aria-label="Dígito 4 del PIN">
+            <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="form-control text-center pin-input" autocomplete="off" aria-label="Dígito 5 del PIN">
+            <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="form-control text-center pin-input" autocomplete="off" aria-label="Dígito 6 del PIN">
+          </div>
+          <button type="button" id="btnUsarBiometria" class="btn d-none">
+            <i class="bi bi-fingerprint"></i> Usar huella o Face ID
+          </button>
+          <button type="button" id="btnOlvidePin" class="btn btn-link btn-sm text-muted">Olvidé mi PIN</button>
+        </div>
+
+        <div id="vistaBiometria" class="d-none">
+          <div class="biometria-icono" aria-hidden="true"><i class="bi bi-fingerprint"></i></div>
+          <button type="button" id="btnActivarBiometria" class="btn w-100">Activar</button>
+          <button type="button" id="btnOmitirBiometria" class="btn btn-link btn-sm text-muted mt-2">Ahora no</button>
+        </div>
+
+        <form id="formLoginPos" class="text-start" autocomplete="on" novalidate>
+          <div>
+            <label for="loginEmail" class="form-label">Correo</label>
+            <input type="email" id="loginEmail" class="form-control" autocomplete="username" inputmode="email" required>
+          </div>
+          <div>
+            <label for="loginPassword" class="form-label">Contraseña</label>
+            <input type="password" id="loginPassword" class="form-control" autocomplete="current-password" required>
+          </div>
+          <button type="submit" id="btnLoginPos" class="btn w-100">Ingresar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TEXTOS_ACCESO = {
+    login: ['Acceso al POS', 'Ingresa con tu usuario'],
+    ingresar: ['Acceso al POS', 'Ingresa tu PIN de 6 dígitos'],
+    crear: ['Crea tu PIN', 'Lo usarás para entrar en este dispositivo'],
+    confirmar: ['Repite tu PIN', 'Escríbelo otra vez para confirmar'],
+    biometria: ['Ingreso rápido', 'Entra con tu huella o Face ID en este celular, sin escribir el PIN.']
+  };
+
+  const inputsPin = Array.from(document.querySelectorAll('.pin-input'));
+  const btnOlvidePin = document.getElementById('btnOlvidePin');
+  const btnUsarBiometria = document.getElementById('btnUsarBiometria');
+  const btnActivarBiometria = document.getElementById('btnActivarBiometria');
+
+  let loginModalInstancia = null;
+  let vistaAcceso = 'login';
+  let pinNuevo = '';
+  let pinOcupado = false;
+
+  function entrarAlPos() {
+    window.location.href = './pos.html';
+  }
+
+  function enfocarAcceso() {
+    setTimeout(() => {
+      if (vistaAcceso === 'login') document.getElementById('loginEmail').focus();
+      else if (vistaAcceso === 'biometria') btnActivarBiometria.focus();
+      else inputsPin[0].focus();
+    }, 250);
+  }
+
+  // Tras desbloquear: si el celular tiene huella o Face ID y aún no se preguntó, se ofrece
+  async function despuesDeDesbloquear() {
+    try {
+      if (await Datos.debeOfrecerBiometria()) {
+        mostrarVistaAcceso('biometria');
+        return;
+      }
+    } catch (e) { /* sin soporte: se entra directo */ }
+    entrarAlPos();
+  }
+
+  async function ingresarConBiometria({ silencioso = false } = {}) {
+    if (pinOcupado) return;
+    pinOcupado = true;
+    try {
+      const resultado = await Datos.desbloquearConBiometria();
+      if (resultado.ok) {
+        entrarAlPos();
+      } else if (resultado.bloqueado) {
+        mostrarVistaAcceso('login');
+        mostrarErrorLogin('Por seguridad, ingresa con tu correo y contraseña.');
+      } else if (!silencioso && !resultado.cancelado) {
+        mostrarErrorLogin('No se pudo verificar tu huella o Face ID. Escribe tu PIN.');
+      }
+    } catch (error) {
+      if (!silencioso) mostrarErrorLogin(textoErrorAcceso(error));
+    } finally {
+      pinOcupado = false;
+    }
+  }
+
+  function mostrarVistaAcceso(vista) {
+    vistaAcceso = vista;
+    document.getElementById('formLoginPos').classList.toggle('d-none', vista !== 'login');
+    document.getElementById('vistaPin').classList.toggle('d-none', vista === 'login' || vista === 'biometria');
+    document.getElementById('vistaBiometria').classList.toggle('d-none', vista !== 'biometria');
+    btnOlvidePin.classList.toggle('d-none', vista !== 'ingresar');
+    btnUsarBiometria.classList.toggle('d-none', !(vista === 'ingresar' && Datos.biometriaActiva()));
+    document.getElementById('accesoTitulo').textContent = TEXTOS_ACCESO[vista][0];
+    document.getElementById('accesoSubtitulo').textContent = TEXTOS_ACCESO[vista][1];
+    document.getElementById('loginPosError').classList.add('d-none');
+    inputsPin.forEach(input => { input.value = ''; });
+    enfocarAcceso();
+  }
+
+  async function abrirLoginPos() {
+    let estado = 'login';
+    try {
+      if (window.Datos && Datos.configurado) estado = await Datos.estadoAcceso();
+    } catch (e) { /* sin conexión: se muestra el formulario */ }
+
+    if (estado === 'desbloqueado') {
+      entrarAlPos();
+      return;
+    }
+
+    loginModalInstancia = loginModalInstancia || new bootstrap.Modal(document.getElementById('loginPosModal'));
+    document.getElementById('loginPassword').value = '';
+    mostrarVistaAcceso(estado === 'pin' ? 'ingresar' : estado === 'crear-pin' ? 'crear' : 'login');
+    loginModalInstancia.show();
+
+    // Con huella o Face ID activos se pide de inmediato; si el navegador exige
+    // otro toque, queda el botón "Usar huella o Face ID" y el PIN como respaldo
+    if (estado === 'pin' && Datos.biometriaActiva()) ingresarConBiometria({ silencioso: true });
+  }
+
+  function mostrarErrorLogin(texto) {
+    const el = document.getElementById('loginPosError');
+    el.textContent = texto;
+    el.classList.remove('d-none');
+  }
+
+  function textoErrorAcceso(error) {
+    return error instanceof Datos.ErrorDatos
+      ? error.message
+      : 'No se pudo conectar. Verifica tu conexión e intenta de nuevo.';
+  }
+
+  function rechazarPin(texto) {
+    mostrarErrorLogin(texto);
+    inputsPin.forEach(input => {
+      input.classList.add('shake-anim');
+      input.value = '';
+    });
+    setTimeout(() => {
+      inputsPin.forEach(input => input.classList.remove('shake-anim'));
+      inputsPin[0].focus();
+    }, 400);
+  }
+
+  async function procesarPin(pin) {
+    if (pinOcupado) return;
+    pinOcupado = true;
+
+    try {
+      if (vistaAcceso === 'crear') {
+        pinNuevo = pin;
+        mostrarVistaAcceso('confirmar');
+      } else if (vistaAcceso === 'confirmar') {
+        if (pin !== pinNuevo) {
+          mostrarVistaAcceso('crear');
+          rechazarPin('Los PIN no coinciden. Inténtalo de nuevo.');
+          return;
+        }
+        await Datos.crearPin(pin);
+        await despuesDeDesbloquear();
+      } else {
+        const resultado = await Datos.verificarPin(pin);
+        if (resultado.ok) {
+          await despuesDeDesbloquear();
+        } else if (resultado.bloqueado) {
+          mostrarVistaAcceso('login');
+          mostrarErrorLogin('Por seguridad, ingresa con tu correo y contraseña.');
+        } else {
+          rechazarPin(`PIN incorrecto. Te quedan ${resultado.restantes} intento(s).`);
+        }
+      }
+    } catch (error) {
+      if (vistaAcceso === 'confirmar') mostrarVistaAcceso('crear');
+      rechazarPin(textoErrorAcceso(error));
+    } finally {
+      pinOcupado = false;
+    }
+  }
+
+  inputsPin.forEach((input, index) => {
+    input.addEventListener('input', () => {
+      if (!/^\d$/.test(input.value)) {
+        input.value = '';
+        return;
+      }
+
+      if (index < inputsPin.length - 1) inputsPin[index + 1].focus();
+
+      const pin = inputsPin.map(i => i.value).join('');
+      if (pin.length === inputsPin.length) procesarPin(pin);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !input.value && index > 0) inputsPin[index - 1].focus();
+    });
+  });
+
+  btnUsarBiometria.addEventListener('click', () => ingresarConBiometria());
+
+  btnActivarBiometria.addEventListener('click', async () => {
+    btnActivarBiometria.disabled = true;
+    try {
+      await Datos.activarBiometria();
+      entrarAlPos();
+    } catch (error) {
+      mostrarErrorLogin(
+        error && error.name === 'NotAllowedError'
+          ? 'No se activó. Puedes intentarlo otra vez o elegir "Ahora no".'
+          : error instanceof Datos.ErrorDatos
+            ? error.message
+            : 'Este celular no permitió activar la huella o Face ID.'
+      );
+      btnActivarBiometria.disabled = false;
+    }
+  });
+
+  document.getElementById('btnOmitirBiometria').addEventListener('click', () => {
+    Datos.rechazarBiometria();
+    entrarAlPos();
+  });
+
+  btnOlvidePin.addEventListener('click', async () => {
+    await Datos.cerrarSesion();
+    mostrarVistaAcceso('login');
+  });
+
+  document.getElementById('formLoginPos').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const boton = document.getElementById('btnLoginPos');
+
+    if (!email || !password) {
+      mostrarErrorLogin('Escribe tu correo y contraseña.');
+      return;
+    }
+
+    boton.disabled = true;
+    boton.textContent = 'Ingresando...';
+    try {
+      const { pinConfigurado } = await Datos.iniciarSesion(email, password);
+      if (pinConfigurado) {
+        await despuesDeDesbloquear();
+        return;
+      }
+      document.getElementById('loginPassword').value = '';
+      mostrarVistaAcceso('crear');
+    } catch (error) {
+      mostrarErrorLogin(textoErrorAcceso(error));
+    } finally {
+      boton.disabled = false;
+      boton.textContent = 'Ingresar';
+    }
+  });
+
+  document.getElementById('logoAccesoPos')?.addEventListener('click', abrirLoginPos);
+  document.getElementById('logoFooter')?.addEventListener('click', abrirLoginPos);
+
+  const toggleBtn = document.getElementById('toggleTheme');
+  const body = document.body;
+
+  if (localStorage.getItem('theme') === 'dark') body.classList.add('dark-mode');
+
+  toggleBtn.addEventListener('click', () => {
+    body.classList.toggle('dark-mode');
+    localStorage.setItem('theme', body.classList.contains('dark-mode') ? 'dark' : 'light');
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="./js/supabase-config.js"></script>
+<script src="./js/data.js"></script>
+<script src="./js/index.js"></script>
+
+</body>
+</html>
