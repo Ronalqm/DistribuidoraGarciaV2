@@ -1014,6 +1014,15 @@ button, input {
 .dg-cuerpo .buscador { width: 100%; }
 
 /* Celular del garante: abre WhatsApp (+591) */
+.tg-telefonos { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+
+/* Varios números de celular en el formulario */
+.lista-telefonos { display: grid; gap: 8px; }
+.fila-telefono { display: flex; align-items: center; gap: 8px; }
+.fila-telefono input { flex: 1 1 auto; min-width: 0; }
+.fila-telefono .boton-icono { width: 44px; height: 44px; min-height: 44px; }
+.agregar-telefono { margin-top: 8px; }
+.agregar-telefono[hidden] { display: none; }
 .tg-dato a.tg-whatsapp { display: inline-flex; align-items: center; gap: 6px; color: var(--app-whatsapp, #128c4b); }
 html[data-bs-theme="dark"] .tg-dato a.tg-whatsapp { color: #4ade80; }
 .tg-dato a.tg-whatsapp .bi { font-size: 1.05em; }
@@ -1034,3 +1043,62 @@ html[data-bs-theme="dark"] .tg-dato a.tg-whatsapp { color: #4ade80; }
 .dv-resumen strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .dv-resumen .dv-dinero { color: var(--app-ok-ink); font-size: 15px; }
 .devolucion-campos .mensaje { margin: 0; }
+
+/* ---------- Varios productos en una garantía ---------- */
+
+/* Formulario: la lista de productos ocupa todo el ancho; garante y celulares, mitad y mitad */
+.form-grid .campo-productos { grid-column: 1 / -1; }
+@media (min-width: 901px) { .form-grid .campo-telefonos { grid-column: span 3; } }
+.etiqueta-productos { display: block; margin: 0 0 8px 6px; font-size: 13px; font-weight: 500; }
+.lista-productos { display: grid; gap: 12px; }
+.linea-producto {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--borde-campo);
+    border-radius: 22px;
+    background: var(--fondo);
+}
+.linea-producto .campo { grid-column: auto; min-width: 0; }
+.linea-producto .ayuda-campo:empty { display: none; }
+.lp-cabecera { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; }
+.lp-numero { margin: 0 0 0 6px; font-size: 14px; font-weight: 600; }
+.lp-fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); align-items: end; gap: 12px; }
+.lp-fila .campo[hidden] { display: none; }
+.lp-total { margin-top: -4px; }
+.productos-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 10px; }
+.total-productos { margin: 0 0 0 6px; font-size: 14px; font-weight: 600; color: var(--naranja-tinta); }
+.total-productos:empty { display: none; }
+.agregar-producto[hidden], .quitar-producto[hidden] { display: none; }
+.dg-cuerpo .linea-producto { background: var(--blanco); }
+
+/* Tarjeta: una fila por producto */
+.tg-foto-varios i { color: var(--naranja); }
+.tg-lineas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tg-linea {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px 8px 8px;
+    border-radius: 16px;
+    background: var(--fondo);
+}
+.tg-linea .tg-foto { width: 44px; height: 44px; border-radius: 12px; }
+.tg-linea .tg-foto img { padding: 3px; }
+.tg-linea .tg-foto i { font-size: 20px; }
+.tg-linea-texto { display: grid; gap: 1px; min-width: 0; }
+.tg-linea-texto strong { font-size: 14px; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.tg-linea-cantidad { font-size: 13px; }
+.tg-linea-texto .tg-parcial, .tg-linea-texto .tg-sub { margin: 0; }
+.tg-linea-monto { font-size: 14px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tg-linea.completa { opacity: .6; }
+
+/* Devolución: un bloque por producto */
+.dv-lineas { display: grid; gap: 10px; }
+.dv-linea { display: grid; gap: 8px; min-width: 0; }
+.dv-lineas > .dv-linea:has(.dv-linea-titulo) { padding: 10px 12px 12px; border-radius: 16px; background: var(--fondo); }
+.dv-linea-titulo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 10px; margin: 0; font-size: 14px; }
+.dv-linea-titulo strong { overflow-wrap: anywhere; }
+.dv-linea-titulo span { color: var(--texto-secundario); font-size: 13px; }

@@ -1,5 +1,5 @@
 const CACHE_KEY = "productos_cache";
-const CURRENT_APP_VERSION = "3.2.5";
+const CURRENT_APP_VERSION = "3.2.8";
 // Actualiza la versión en el footer automáticamente
 const versionElement = document.getElementById('appVersion');
 if (versionElement) {

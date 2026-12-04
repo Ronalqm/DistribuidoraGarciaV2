@@ -30,16 +30,8 @@ let envioPendiente = null; // { codigo, firma }
 
 // Elementos del formulario
 const formGarantia = document.getElementById('formGarantia');
-const inputProducto = document.getElementById('inputProducto');
 const inputGarante = document.getElementById('inputGarante');
-const inputCelular = document.getElementById('inputCelular');
-const inputCantidad = document.getElementById('inputCantidad');   // unidades sueltas
-const inputCajas = document.getElementById('inputCajas');
-const campoCajas = document.getElementById('campoCajas');
-const etiquetaCajas = document.getElementById('etiquetaCajas');
-const etiquetaUnidades = document.getElementById('etiquetaUnidades');
-const totalUnidades = document.getElementById('totalUnidades');
-const inputMonto = document.getElementById('inputMonto');
+const listaProductosGarantia = document.getElementById('productosGarantia');   // una línea por producto
 const btnRegistrarGarantia = document.getElementById('btnRegistrarGarantia');
 const mensajeGarantias = document.getElementById('mensajeGarantias');
 
@@ -196,9 +188,146 @@ function numeroWhatsapp(celular) {
     return digitos ? '591' + digitos : '';
 }
 
+// -----------------------------------------------------------------------------
+// Uno o más números de celular por garantía. Se guardan juntos en el mismo
+// campo, separados por coma: "70000000, 71111111".
+// -----------------------------------------------------------------------------
+const MAX_TELEFONOS = 5;
+const listaTelefonosGarantia = document.getElementById('telefonosGarantia');
+const listaTelefonosEditar = document.getElementById('telefonosEditar');
+
+function separarTelefonos(texto) {
+    return String(texto || '').split(/[,;/]+/).map(t => t.trim()).filter(Boolean);
+}
+
+function filaTelefonoExtra(valor = '') {
+    const fila = document.createElement('div');
+    fila.className = 'fila-telefono';
+    fila.innerHTML = `
+        <input type="tel" maxlength="20" inputmode="tel" autocomplete="off"
+               placeholder="Otro número" aria-label="Otro número de celular">
+        <button type="button" class="boton boton-peligro-suave boton-icono quitar-telefono"
+                aria-label="Quitar este número">${icono('cerrar')}</button>`;
+    fila.querySelector('input').value = valor;
+    return fila;
+}
+
+function actualizarBotonAgregarTelefono(lista) {
+    const boton = document.querySelector(`.agregar-telefono[data-lista="${lista.id}"]`);
+    if (boton) boton.hidden = lista.querySelectorAll('input').length >= MAX_TELEFONOS;
+}
+
+// Deja la lista con los números de "texto" (el primero en el campo fijo)
+function ponerTelefonos(lista, texto) {
+    lista.querySelectorAll('.fila-telefono').forEach(fila => fila.remove());
+    const numeros = separarTelefonos(texto);
+    lista.querySelector('input').value = numeros[0] || '';
+    numeros.slice(1, MAX_TELEFONOS).forEach(numero => lista.appendChild(filaTelefonoExtra(numero)));
+    actualizarBotonAgregarTelefono(lista);
+}
+
+// Revisa los números escritos: { texto, cantidad } para guardar, o { error }
+function leerTelefonos(lista) {
+    const numeros = [...lista.querySelectorAll('input')].map(input => input.value.trim()).filter(Boolean);
+    for (const numero of numeros) {
+        const digitos = numero.replace(/\D/g, '');
+        if (/[^\d\s+().-]/.test(numero) || digitos.length < 7 || digitos.length > 15) {
+            return { error: `Revisa el número "${numero}": escribe solo dígitos, por ejemplo 70000000.` };
+        }
+    }
+    const unicos = [...new Set(numeros)];
+    return { texto: unicos.join(', '), cantidad: unicos.length };
+}
+
+document.addEventListener('click', evento => {
+    const agregar = evento.target.closest('.agregar-telefono');
+    if (agregar) {
+        const lista = document.getElementById(agregar.dataset.lista);
+        if (lista.querySelectorAll('input').length >= MAX_TELEFONOS) return;
+        const fila = filaTelefonoExtra();
+        lista.appendChild(fila);
+        fila.querySelector('input').focus();
+        actualizarBotonAgregarTelefono(lista);
+        return;
+    }
+    const quitar = evento.target.closest('.quitar-telefono');
+    if (quitar) {
+        const lista = quitar.closest('.lista-telefonos');
+        quitar.closest('.fila-telefono').remove();
+        actualizarBotonAgregarTelefono(lista);
+        lista.querySelector('input').focus();
+    }
+});
+
+// Un enlace de WhatsApp por número
+function enlacesTelefonos(celular) {
+    const numeros = separarTelefonos(celular);
+    if (!numeros.length) return '<strong>No registrado</strong>';
+    return `<div class="tg-telefonos">${numeros.map(numero => {
+        const whatsapp = numeroWhatsapp(numero);
+        return whatsapp
+            ? `<a class="tg-whatsapp" href="https://wa.me/${escaparHTML(whatsapp)}" target="_blank" rel="noopener"
+                  aria-label="Escribir o llamar por WhatsApp al ${escaparHTML(numero)}">${escaparHTML(numero)} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>`
+            : `<strong>${escaparHTML(numero)}</strong>`;
+    }).join('')}</div>`;
+}
+
 function obtenerEstado(garantia) {
     const estado = String(obtenerCampo(garantia, 'Estado', 'estado') || 'Pendiente');
     return estado.trim().toLowerCase() === 'devuelto' ? 'Devuelto' : 'Pendiente';
+}
+
+const codigoDe = fila => String(obtenerCampo(fila, 'Código garantía', 'codigoGarantia', 'codigo'));
+
+// Una línea (producto) de la garantía, a partir de una fila de la vista
+function lineaDesdeFila(fila) {
+    const cantidad = Number(obtenerCampo(fila, 'Cantidad', 'cantidad')) || 0;
+    const devuelto = Number(fila.Devuelto) || 0;
+    const producto = obtenerCampo(fila, 'Producto', 'producto') || 'Sin producto';
+    return {
+        fila,
+        detalleId: fila.DetalleId || null,
+        producto,
+        productoId: fila.ProductoId || null,
+        imagen: obtenerCampo(fila, 'Imagen') || producto,
+        cantidad,
+        devuelto,
+        pendiente: Math.max(cantidad - devuelto, 0),
+        monto: Number(obtenerCampo(fila, 'Monto garantía', 'monto', 'Monto', 'montoGarantia')) || 0,
+        montoDevuelto: Number(fila.MontoDevuelto) || 0,
+        porCajaProducto: Number(obtenerCampo(fila, 'UnidadesPaquete')) || 1,
+        registro: fila.UnidadesCajaRegistro ?? null
+    };
+}
+
+// La vista trae una fila por producto: se juntan por código en una garantía con sus líneas
+function agruparGarantias(filas) {
+    const grupos = new Map();
+    for (const fila of filas) {
+        const codigo = codigoDe(fila);
+        if (!grupos.has(codigo)) {
+            grupos.set(codigo, {
+                codigo,
+                fecha: obtenerCampo(fila, 'Fecha', 'fecha'),
+                garante: obtenerCampo(fila, 'Garante', 'garante') || '',
+                celular: String(obtenerCampo(fila, 'Celular', 'celular', 'Número de celular', 'numeroCelular') || ''),
+                estado: obtenerEstado(fila),
+                lineas: []
+            });
+        }
+        grupos.get(codigo).lineas.push(lineaDesdeFila(fila));
+    }
+    for (const grupo of grupos.values()) {
+        grupo.lineas.sort((a, b) => a.producto.localeCompare(b.producto, 'es'));
+        grupo.monto = grupo.lineas.reduce((suma, l) => suma + l.monto, 0);
+        grupo.montoDevuelto = grupo.lineas.reduce((suma, l) => suma + l.montoDevuelto, 0);
+        grupo.conDevoluciones = grupo.lineas.some(l => l.devuelto > 0);
+    }
+    return [...grupos.values()];
+}
+
+function buscarGrupo(codigo) {
+    return agruparGarantias(garantias.filter(fila => codigoDe(fila) === String(codigo)))[0] || null;
 }
 
 function formatearMonto(monto) {
@@ -274,12 +403,8 @@ async function enviarPost(datos) {
             resultado = await Datos.registrarGarantia(datos);
         } else if (datos.tipo === 'actualizarGarantia') {
             resultado = await Datos.devolverGarantia(datos.codigoGarantia);
-        } else if (datos.tipo === 'devolverParcial') {
-            resultado = await Datos.devolverGarantiaParcial(datos.codigoGarantia, datos.cantidad, datos.pendiente);
-            // Sin db/garantias.sql actualizado: la devolución completa sigue funcionando
-            if (resultado?.faltaSql && datos.cantidad === datos.pendiente) {
-                resultado = await Datos.devolverGarantia(datos.codigoGarantia);
-            }
+        } else if (datos.tipo === 'devolverItems') {
+            resultado = await devolverItems(datos);
         } else {
             throw new ErrorServidor('Operación desconocida.');
         }
@@ -295,6 +420,27 @@ async function enviarPost(datos) {
         if (error instanceof Datos.ErrorDatos) throw new ErrorServidor(error.message);
         throw error;
     }
+}
+
+// Devolución por producto. Si Supabase aún no tiene db/garantias_varios_productos.sql
+// (o la lista no trae el id de cada línea), las garantías de un solo producto y las
+// devoluciones completas siguen funcionando con las funciones anteriores.
+async function devolverItems(datos) {
+    const { codigoGarantia: codigo, items } = datos;
+    let resultado = null;
+    if (items.every(item => item.detalle_id)) {
+        resultado = await Datos.devolverGarantiaItems(codigo, items);
+        if (!resultado?.faltaSql) return resultado;
+    }
+    const todo = items.every(item => item.cantidad === item.pendiente);
+    if (datos.unaLinea) {
+        const [item] = items;
+        resultado = await Datos.devolverGarantiaParcial(codigo, item.cantidad, item.pendiente);
+        if (resultado?.faltaSql && todo) resultado = await Datos.devolverGarantia(codigo);
+        return resultado;
+    }
+    if (todo) return Datos.devolverGarantia(codigo);
+    throw new ErrorServidor('Para devolver una parte de una garantía con varios productos falta ejecutar db/garantias_varios_productos.sql en Supabase.');
 }
 
 // Para operaciones que se pueden repetir sin efectos secundarios
@@ -439,9 +585,9 @@ async function cargarGarantias({ silencioso = false } = {}) {
 }
 
 function actualizarContadores() {
-    const pendientes = garantias.filter(g => obtenerEstado(g) === 'Pendiente');
+    const pendientes = agruparGarantias(garantias).filter(g => g.estado === 'Pendiente');
     const total = pendientes.reduce((suma, g) =>
-        suma + Math.max((Number(obtenerCampo(g, 'Monto garantía', 'monto')) || 0) - (Number(g.MontoDevuelto) || 0), 0), 0);
+        suma + g.lineas.reduce((s, l) => s + Math.max(l.monto - l.montoDevuelto, 0), 0), 0);
 
     contadorGarantias.textContent = pendientes.length;
     montoRetenido.textContent = pendientes.length ? `${formatearMonto(total)} en garantía` : '';
@@ -450,21 +596,15 @@ function actualizarContadores() {
 function renderizarGarantias() {
     const busqueda = normalizarTexto(inputBuscarGarantia.value);
 
-    const filtradas = garantias.filter(garantia => {
+    const filtradas = agruparGarantias(garantias).filter(grupo => {
         // Solo pendientes: una devuelta desaparece de la lista al marcarla
-        if (obtenerEstado(garantia) !== 'Pendiente') return false;
+        if (grupo.estado !== 'Pendiente') return false;
 
         if (!busqueda) return true;
 
-        const campos = [
-            obtenerCampo(garantia, 'Código garantía', 'codigoGarantia', 'codigo'),
-            obtenerCampo(garantia, 'Producto', 'producto'),
-            obtenerCampo(garantia, 'Garante', 'garante'),
-            obtenerCampo(garantia, 'Celular', 'celular', 'Número de celular', 'numeroCelular'),
-            obtenerCampo(garantia, 'Fecha', 'fecha'),
-            obtenerCampo(garantia, 'Cantidad', 'cantidad'),
-            obtenerCampo(garantia, 'Monto garantía', 'monto', 'Monto', 'montoGarantia')
-        ];
+        // Busca en los datos de la garantía y en todos sus productos
+        const campos = [grupo.codigo, grupo.garante, grupo.celular, grupo.fecha, grupo.monto,
+            ...grupo.lineas.flatMap(l => [l.producto, l.cantidad, l.monto])];
 
         return campos.some(campo => normalizarTexto(campo).includes(busqueda));
     });
@@ -545,51 +685,107 @@ function rutaImagenProducto(nombre) {
     return './Imagenes productos/' + encodeURIComponent(nombre) + '.jpg';
 }
 
-function crearTarjetaGarantia(garantia) {
-    const codigo = obtenerCampo(garantia, 'Código garantía', 'codigoGarantia', 'codigo');
-    const producto = obtenerCampo(garantia, 'Producto', 'producto') || 'Sin producto';
-    const garante = obtenerCampo(garantia, 'Garante', 'garante') || 'Sin garante';
-    const celular = String(obtenerCampo(garantia, 'Celular', 'celular', 'Número de celular', 'numeroCelular') || '');
-    const fecha = obtenerCampo(garantia, 'Fecha', 'fecha');
-    const cantidad = Number(obtenerCampo(garantia, 'Cantidad', 'cantidad')) || 0;
-    const monto = obtenerCampo(garantia, 'Monto garantía', 'monto', 'Monto', 'montoGarantia') || 0;
-    const porCaja = Number(obtenerCampo(garantia, 'UnidadesPaquete')) || 1;
-    const porCajaRegistro = garantia.UnidadesCajaRegistro ?? null;
-    const imagen = obtenerCampo(garantia, 'Imagen') || producto;
+function fotoProducto(imagen, clase = 'tg-foto') {
+    return `
+                <div class="${clase}">
+                    <img src="${escaparHTML(rutaImagenProducto(imagen))}" alt="" loading="lazy"
+                         onerror="this.parentElement.classList.add('sin-foto'); this.remove();">
+                    <i class="bi bi-box-seam" aria-hidden="true"></i>
+                </div>`;
+}
 
-    const devuelto = Number(garantia.Devuelto) || 0;
-    const montoDevuelto = Number(garantia.MontoDevuelto) || 0;
-    const pendiente = Math.max(cantidad - devuelto, 0);
-    const parcial = devuelto > 0 && pendiente > 0;
-    const { texto: detalleTotal, detalle: subdetalleTotal } = cantidadGarantia(cantidad, porCajaRegistro, porCaja);
-    // Con devoluciones parciales se muestra lo que falta devolver
-    const detalle = parcial ? `Faltan ${cantidadGarantia(pendiente, porCajaRegistro, porCaja).texto}` : detalleTotal;
-    const subdetalle = parcial
-        ? `Devolvió ${cantidadGarantia(devuelto, porCajaRegistro, porCaja).texto} de ${detalleTotal}`
-        : subdetalleTotal;
-    const montoMostrado = parcial ? Math.max(Number(monto) - montoDevuelto, 0) : monto;
+// Textos de cantidad de una línea: lo que falta, lo devuelto o el total
+function detalleLinea(l) {
+    const { texto: total, detalle: subTotal } = cantidadGarantia(l.cantidad, l.registro, l.porCajaProducto);
+    if (l.cantidad > 0 && l.pendiente === 0) {
+        return { completa: true, parcial: false, detalle: `Devuelto: ${total}`, subdetalle: '', monto: l.monto };
+    }
+    const parcial = l.devuelto > 0;
+    return {
+        completa: false,
+        parcial,
+        detalle: parcial ? `Faltan ${textoCantidad(l, l.pendiente)}` : total,
+        subdetalle: parcial ? `Devolvió ${textoCantidad(l, l.devuelto)} de ${total}` : subTotal,
+        monto: parcial ? Math.max(l.monto - l.montoDevuelto, 0) : l.monto
+    };
+}
+
+// Un producto dentro de una garantía con varios
+function lineaTarjeta(l) {
+    const d = detalleLinea(l);
+    return `
+                <li class="tg-linea${d.completa ? ' completa' : ''}">
+                    ${fotoProducto(l.imagen, 'tg-foto tg-linea-foto')}
+                    <div class="tg-linea-texto">
+                        <strong>${escaparHTML(l.producto)}</strong>
+                        <span class="tg-linea-cantidad">${escaparHTML(d.detalle)}</span>
+                        ${d.parcial ? `<span class="tg-parcial">${escaparHTML(d.subdetalle)}</span>` : ''}
+                    </div>
+                    <span class="tg-linea-monto">${formatearMonto(d.monto)}</span>
+                </li>`;
+}
+
+function crearTarjetaGarantia(grupo) {
+    const { codigo, lineas } = grupo;
+    const garante = grupo.garante || 'Sin garante';
+    const fecha = grupo.fecha;
+    const varios = lineas.length > 1;
+    const parcial = grupo.conDevoluciones;
+    const porDevolver = lineas.reduce((suma, l) => suma + Math.max(l.monto - l.montoDevuelto, 0), 0);
+    const montoMostrado = parcial ? porDevolver : grupo.monto;
     const tiempo = antiguedad(fecha);
-    const whatsapp = numeroWhatsapp(celular);
+    const puedeEditar = esAdminGarantias && !parcial;
+
+    let cabecera;
+    let cuerpo = '';
+    if (varios) {
+        const faltan = lineas.filter(l => l.pendiente > 0).length;
+        cabecera = `
+                <div class="tg-foto sin-foto tg-foto-varios"><i class="bi bi-boxes" aria-hidden="true"></i></div>
+                <div class="tg-titulo">
+                    <h4>${plural(lineas.length, 'producto', 'productos')}</h4>
+                    <p class="tg-cantidad">${parcial
+                        ? `Faltan envases de ${plural(faltan, 'producto', 'productos')}`
+                        : 'En una sola garantía'}</p>
+                </div>`;
+        cuerpo = `<ul class="tg-lineas">${lineas.map(lineaTarjeta).join('')}</ul>`;
+    } else {
+        const l = lineas[0];
+        const d = detalleLinea(l);
+        cabecera = `
+                ${fotoProducto(l.imagen)}
+                <div class="tg-titulo">
+                    <h4>${escaparHTML(l.producto)}</h4>
+                    <p class="tg-cantidad">${escaparHTML(d.detalle)}</p>
+                    ${d.subdetalle ? `<p class="${d.parcial ? 'tg-parcial' : 'tg-sub'}">${escaparHTML(d.subdetalle)}</p>` : ''}
+                </div>`;
+        if (d.parcial) {
+            cuerpo = `
+            <div class="avance" role="img" aria-label="Devuelto ${l.devuelto} de ${l.cantidad}">
+                <div class="avance-barra">
+                    <span class="devuelto" style="width: ${(l.devuelto / l.cantidad * 100).toFixed(1)}%"></span>
+                    <span class="falta" style="width: ${(l.pendiente / l.cantidad * 100).toFixed(1)}%"></span>
+                </div>
+                <p class="avance-leyenda">
+                    <span class="devuelto"><i></i> Devuelto <strong>${escaparHTML(textoCantidad(l, l.devuelto))}</strong></span>
+                    <span class="falta"><i></i> Falta <strong>${escaparHTML(textoCantidad(l, l.pendiente))}</strong></span>
+                </p>
+            </div>`;
+        }
+    }
 
     return `
         <article class="tarjeta-garantia">
             <div class="tg-cabecera">
-                <div class="tg-foto">
-                    <img src="${escaparHTML(rutaImagenProducto(imagen))}" alt="" loading="lazy"
-                         onerror="this.parentElement.classList.add('sin-foto'); this.remove();">
-                    <i class="bi bi-box-seam" aria-hidden="true"></i>
-                </div>
-                <div class="tg-titulo">
-                    <h4>${escaparHTML(producto)}</h4>
-                    <p class="tg-cantidad">${escaparHTML(detalle)}</p>
-                    ${subdetalle ? `<p class="${parcial ? 'tg-parcial' : 'tg-sub'}">${escaparHTML(subdetalle)}</p>` : ''}
-                </div>
+                ${cabecera}
                 <div class="tg-monto">
-                    <span>${parcial ? 'Por devolver' : 'Garantía'}</span>
+                    <span>${parcial ? 'Por devolver' : (varios ? 'Total garantía' : 'Garantía')}</span>
                     <strong>${formatearMonto(montoMostrado)}</strong>
-                    ${parcial ? `<small>de ${formatearMonto(monto)}</small>` : ''}
+                    ${parcial ? `<small>de ${formatearMonto(grupo.monto)}</small>` : ''}
                 </div>
             </div>
+
+            ${cuerpo}
 
             <div class="tg-datos">
                 <div class="tg-dato">
@@ -598,22 +794,9 @@ function crearTarjetaGarantia(garantia) {
                 </div>
                 <div class="tg-dato">
                     <span><i class="bi bi-whatsapp"></i> WhatsApp</span>
-                    ${whatsapp ? `<a class="tg-whatsapp" href="https://wa.me/${escaparHTML(whatsapp)}" target="_blank" rel="noopener"
-                        aria-label="Escribir o llamar por WhatsApp al ${escaparHTML(celular)}">${escaparHTML(celular)} <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>` : '<strong>No registrado</strong>'}
+                    ${enlacesTelefonos(grupo.celular)}
                 </div>
             </div>
-
-            ${parcial ? `
-            <div class="avance" role="img" aria-label="Devuelto ${devuelto} de ${cantidad}">
-                <div class="avance-barra">
-                    <span class="devuelto" style="width: ${(devuelto / cantidad * 100).toFixed(1)}%"></span>
-                    <span class="falta" style="width: ${(pendiente / cantidad * 100).toFixed(1)}%"></span>
-                </div>
-                <p class="avance-leyenda">
-                    <span class="devuelto"><i></i> Devuelto <strong>${escaparHTML(cantidadGarantia(devuelto, porCajaRegistro, porCaja).texto)}</strong></span>
-                    <span class="falta"><i></i> Falta <strong>${escaparHTML(cantidadGarantia(pendiente, porCajaRegistro, porCaja).texto)}</strong></span>
-                </p>
-            </div>` : ''}
 
             <div class="tg-pie">
                 <span><span class="tg-antiguedad ${claseAntiguedad(tiempo.dias)}"><i class="bi bi-clock" aria-hidden="true"></i> ${escaparHTML(tiempo.texto)}</span>
@@ -626,14 +809,13 @@ function crearTarjetaGarantia(garantia) {
                 </span>
             </div>
 
-            <div class="${esAdminGarantias && !devuelto ? 'tg-acciones' : ''}">
-                ${esAdminGarantias && !devuelto ? `
+            <div class="${puedeEditar ? 'tg-acciones' : ''}">
+                ${puedeEditar ? `
                     <button type="button" class="boton boton-info btn-editar-garantia" data-editar="${escaparHTML(codigo)}">
                         ${icono('editar')} Editar
                     </button>` : ''}
                 <button type="button" class="boton boton-principal btn-devolver"
-                        data-codigo="${escaparHTML(codigo)}"
-                        data-producto="${escaparHTML(producto)}">
+                        data-codigo="${escaparHTML(codigo)}">
                     ${icono('devolver')} Registrar devolución
                 </button>
             </div>
@@ -646,42 +828,44 @@ function abrirNotaGarantia(datos) {
     window.location.href = './nota.html?tipo=garantia';
 }
 
-function notaDesdeRegistro(garantia) {
-    const cantidad = Number(obtenerCampo(garantia, 'Cantidad', 'cantidad')) || 0;
-    const porCaja = Number(obtenerCampo(garantia, 'UnidadesPaquete')) || 1;
-    const porCajaRegistro = garantia.UnidadesCajaRegistro ?? null;
+function notaDesdeRegistro(grupo) {
+    const items = grupo.lineas.map(l => ({
+        producto: l.producto,
+        cantidadTexto: cantidadGarantia(l.cantidad, l.registro, l.porCajaProducto).texto,
+        monto: l.monto
+    }));
     return {
-        codigo: obtenerCampo(garantia, 'Código garantía', 'codigoGarantia', 'codigo'),
-        fecha: formatearFecha(obtenerCampo(garantia, 'Fecha', 'fecha')),
-        producto: obtenerCampo(garantia, 'Producto', 'producto') || '',
-        cantidadTexto: cantidadGarantia(cantidad, porCajaRegistro, porCaja).texto,
-        garante: obtenerCampo(garantia, 'Garante', 'garante') || '',
-        celular: String(obtenerCampo(garantia, 'Celular', 'celular') || ''),
-        monto: Number(obtenerCampo(garantia, 'Monto garantía', 'monto', 'Monto', 'montoGarantia')) || 0
+        codigo: grupo.codigo,
+        fecha: formatearFecha(grupo.fecha),
+        garante: grupo.garante,
+        celular: grupo.celular,
+        monto: grupo.monto,
+        items,
+        // Formato anterior (un solo producto)
+        producto: items.map(item => item.producto).join(', '),
+        cantidadTexto: items.length === 1 ? items[0].cantidadTexto : plural(items.length, 'producto', 'productos')
     };
 }
 
 // Muestra la garantía recién registrada sin esperar a recargar toda la lista
-// (con mala conexión esa recarga puede tardar o fallar).
+// (con mala conexión esa recarga puede tardar o fallar). Una fila por producto.
 function agregarGarantiaLocal(datos) {
-    const yaExiste = garantias.some(
-        g => String(obtenerCampo(g, 'Código garantía', 'codigoGarantia', 'codigo')) === datos.codigoGarantia
-    );
-    if (yaExiste) return;
+    if (garantias.some(g => codigoDe(g) === datos.codigoGarantia)) return;
 
-    garantias.unshift({
+    const fecha = new Date().toISOString();
+    garantias.unshift(...datos.items.map(item => ({
         'Código garantía': datos.codigoGarantia,
-        'Producto': datos.producto,
+        'Producto': item.producto,
         'Garante': datos.garante,
         'Celular': datos.celular,
-        'Cantidad': datos.cantidad,
-        'Monto garantía': datos.monto,
-        'UnidadesPaquete': datos.unidadesPaquete,
-        'UnidadesCajaRegistro': datos.unidadesPaquete,
-        'Imagen': datos.imagen,
-        'Fecha': new Date().toISOString(),
+        'Cantidad': item.cantidad,
+        'Monto garantía': item.monto,
+        'UnidadesPaquete': item.unidadesPaquete,
+        'UnidadesCajaRegistro': item.unidadesPaquete,
+        'Imagen': item.imagen,
+        'Fecha': fecha,
         'Estado': 'Pendiente'
-    });
+    })));
 
     actualizarContadores();
     renderizarGarantias();
@@ -693,7 +877,6 @@ function agregarGarantiaLocal(datos) {
 
 const CLAVE_RETORNABLES = 'garantias_retornables';
 const listaRetornables = document.getElementById('listaRetornables');
-const ayudaProducto = document.getElementById('ayudaProducto');
 
 let retornables = [];
 
@@ -708,53 +891,214 @@ function buscarRetornable(texto) {
     return nombre ? retornables.find(p => normalizarTexto(p.nombre) === nombre) || null : null;
 }
 
-function productoElegido() {
-    return buscarRetornable(inputProducto.value);
+// -----------------------------------------------------------------------------
+// Uno o más productos por garantía: cada línea con producto, cantidad y monto.
+// Se usa en el registro y en la ventana de edición.
+// -----------------------------------------------------------------------------
+const MAX_PRODUCTOS = 10;
+let contadorLineas = 0;
+
+// Unidades por paquete del producto = botellas por caja (1 = no se presta por caja)
+const porCajaDe = producto => producto ? Number(producto.unidadesPaquete) || 1 : 1;
+
+function crearLineaProducto() {
+    const n = ++contadorLineas;
+    const linea = document.createElement('div');
+    linea.className = 'linea-producto';
+    linea.innerHTML = `
+        <div class="lp-cabecera">
+            <label class="lp-numero" for="lpProducto${n}">Producto</label>
+            <button type="button" class="boton boton-peligro-suave boton-chico quitar-producto">
+                ${icono('cerrar')} Quitar
+            </button>
+        </div>
+        <div class="campo">
+            <input type="text" id="lpProducto${n}" class="lp-producto" placeholder="Busca el producto"
+                   maxlength="200" list="listaRetornables" autocomplete="off">
+            <p class="ayuda-campo lp-ayuda">Elige un producto retornable de la lista.</p>
+        </div>
+        <div class="lp-fila">
+            <div class="campo lp-campo-cajas" hidden>
+                <label for="lpCajas${n}" class="lp-etiqueta-cajas">Cajas</label>
+                <input type="number" id="lpCajas${n}" class="lp-cajas" min="0" step="1" value="0" inputmode="numeric">
+            </div>
+            <div class="campo">
+                <label for="lpUnidades${n}" class="lp-etiqueta-unidades">Unidades</label>
+                <input type="number" id="lpUnidades${n}" class="lp-unidades" min="0" step="1" value="0" inputmode="numeric">
+            </div>
+            <div class="campo lp-campo-monto">
+                <label for="lpMonto${n}">Monto de garantía</label>
+                <div class="entrada-monto">
+                    <span>Bs</span>
+                    <input type="text" id="lpMonto${n}" class="lp-monto campo-monto"
+                           inputmode="decimal" autocomplete="off" placeholder="0,00">
+                </div>
+            </div>
+        </div>
+        <p class="ayuda-campo lp-total"></p>`;
+    return linea;
 }
 
-// Unidades por paquete del producto elegido = botellas por caja (1 = no se presta por caja)
-function unidadesPorCaja() {
-    const elegido = productoElegido();
-    return elegido ? Number(elegido.unidadesPaquete) || 1 : 1;
+function totalLinea(linea) {
+    const elegido = buscarRetornable(linea.querySelector('.lp-producto').value);
+    const porCaja = porCajaDe(elegido);
+    const cajas = porCaja > 1 ? Number(linea.querySelector('.lp-cajas').value || 0) : 0;
+    const sueltas = Number(linea.querySelector('.lp-unidades').value || 0);
+    return { elegido, porCaja, cajas, sueltas, total: cajas * porCaja + sueltas };
 }
 
-function totalUnidadesFormulario() {
-    const porCaja = unidadesPorCaja();
-    const cajas = porCaja > 1 ? Number(inputCajas.value || 0) : 0;
-    const sueltas = Number(inputCantidad.value || 0);
-    return { porCaja, cajas, sueltas, total: cajas * porCaja + sueltas };
-}
-
-function actualizarCantidad() {
-    const { porCaja, cajas, sueltas, total } = totalUnidadesFormulario();
+function actualizarLinea(linea) {
+    const texto = linea.querySelector('.lp-producto').value.trim();
+    const { elegido, porCaja, cajas, sueltas, total } = totalLinea(linea);
     const porCajas = porCaja > 1;
 
-    campoCajas.hidden = !porCajas;
-    etiquetaCajas.textContent = porCajas ? `Cajas (de ${porCaja} botellas)` : 'Cajas';
-    etiquetaUnidades.textContent = porCajas ? 'Botellas sueltas' : 'Unidades';
+    const ayuda = linea.querySelector('.lp-ayuda');
+    ayuda.textContent = !texto
+        ? 'Elige un producto retornable de la lista.'
+        : elegido ? 'Producto registrado.' : 'No está registrado: elige uno de la lista.';
+    ayuda.classList.toggle('ayuda-error', Boolean(texto) && !elegido);
+
+    linea.querySelector('.lp-campo-cajas').hidden = !porCajas;
+    linea.querySelector('.lp-etiqueta-cajas').textContent = porCajas ? `Cajas de ${porCaja}` : 'Cajas';
+    linea.querySelector('.lp-etiqueta-unidades').textContent = porCajas ? 'Botellas sueltas' : 'Unidades';
 
     const valido = Number.isInteger(cajas) && cajas >= 0 && Number.isInteger(sueltas) && sueltas >= 0;
-    totalUnidades.textContent = porCajas && valido && cajas > 0
+    linea.querySelector('.lp-total').textContent = porCajas && valido && cajas > 0
         ? `Total: ${plural(total, 'botella', 'botellas')} (${describirCantidad(total, porCaja)})`
         : '';
 }
 
-inputCajas.addEventListener('input', actualizarCantidad);
-inputCantidad.addEventListener('input', actualizarCantidad);
+// Números de línea, botones Quitar / Agregar y total de la garantía
+function actualizarListaProductos(lista) {
+    const lineas = [...lista.querySelectorAll('.linea-producto')];
+    lineas.forEach((linea, i) => {
+        linea.querySelector('.lp-numero').textContent = lineas.length > 1 ? `Producto ${i + 1}` : 'Producto';
+        linea.querySelector('.quitar-producto').hidden = lineas.length === 1;
+    });
 
-function actualizarProductoElegido() {
-    const elegido = productoElegido();
+    const agregar = document.querySelector(`.agregar-producto[data-lista="${lista.id}"]`);
+    if (agregar) agregar.hidden = lineas.length >= MAX_PRODUCTOS;
 
-    const texto = inputProducto.value.trim();
-
-    ayudaProducto.textContent = !texto
-        ? 'Elige un producto retornable de la lista.'
-        : elegido
-            ? 'Producto registrado.'
-            : 'No está registrado: elige uno de la lista.';
-    ayudaProducto.classList.toggle('ayuda-error', Boolean(texto) && !elegido);
-    actualizarCantidad();
+    const total = document.querySelector(`.total-productos[data-total="${lista.id}"]`);
+    if (total) {
+        const montos = lineas.map(linea => leerMonto(linea.querySelector('.lp-monto').value));
+        total.textContent = lineas.length > 1 && montos.every(Number.isFinite)
+            ? `Total de la garantía: ${formatearMonto(montos.reduce((a, b) => a + b, 0))}`
+            : '';
+    }
 }
+
+// valores: { detalleId, producto, botellas, monto } (para editar); vacío = línea nueva
+function agregarLineaProducto(lista, valores = {}) {
+    const linea = crearLineaProducto();
+    lista.appendChild(linea);
+    if (valores.detalleId) linea.dataset.detalle = valores.detalleId;
+    if (valores.producto) linea.querySelector('.lp-producto').value = valores.producto;
+    if (valores.monto !== undefined) linea.querySelector('.lp-monto').value = montoComoTexto(valores.monto);
+    if (valores.botellas !== undefined) {
+        const porCaja = porCajaDe(buscarRetornable(valores.producto));
+        const cajas = porCaja > 1 ? Math.floor(valores.botellas / porCaja) : 0;
+        linea.querySelector('.lp-cajas').value = cajas;
+        linea.querySelector('.lp-unidades').value = valores.botellas - cajas * porCaja;
+    }
+    actualizarLinea(linea);
+    actualizarListaProductos(lista);
+    return linea;
+}
+
+function ponerLineas(lista, valores) {
+    lista.innerHTML = '';
+    (valores.length ? valores : [{}]).forEach(v => agregarLineaProducto(lista, v));
+}
+
+// Revisa las líneas: { items } para guardar, o { error, campo }
+function leerLineas(lista) {
+    const lineas = [...lista.querySelectorAll('.linea-producto')];
+    const items = [];
+
+    for (const [i, linea] of lineas.entries()) {
+        const aviso = texto => lineas.length > 1
+            ? `Producto ${i + 1}: ${texto}`
+            : texto.charAt(0).toUpperCase() + texto.slice(1);
+        const campoProducto = linea.querySelector('.lp-producto');
+        const campoCajas = linea.querySelector('.lp-cajas');
+        const campoUnidades = linea.querySelector('.lp-unidades');
+        const campoMonto = linea.querySelector('.lp-monto');
+        const { elegido, porCaja, cajas, sueltas, total } = totalLinea(linea);
+        const monto = leerMonto(campoMonto.value);
+        const campoCantidad = porCaja > 1 ? campoCajas : campoUnidades;
+
+        if (!campoProducto.value.trim()) {
+            return { error: aviso('elige el producto de la lista.'), campo: campoProducto };
+        }
+        if (!elegido) {
+            return {
+                error: aviso(retornables.length
+                    ? 'elige el producto de la lista: solo se aceptan productos registrados como retornables.'
+                    : 'no se pudo cargar la lista de productos. Revisa tu conexión y vuelve a abrir Garantías.'),
+                campo: campoProducto
+            };
+        }
+        if (items.some(item => item.productoId === elegido.id)) {
+            return { error: aviso(`"${elegido.nombre}" ya está en otra línea: suma las cantidades en una sola.`), campo: campoProducto };
+        }
+        if (!Number.isInteger(cajas) || cajas < 0 || !Number.isInteger(sueltas) || sueltas < 0) {
+            return { error: aviso('las cajas y botellas deben ser números enteros, sin negativos.'), campo: campoCantidad };
+        }
+        if (total < 1) {
+            return {
+                error: aviso(porCaja > 1 ? 'indica al menos una caja o una botella.' : 'la cantidad debe ser mayor que cero.'),
+                campo: campoCantidad
+            };
+        }
+        if (!Number.isFinite(monto) || monto < 0) {
+            return {
+                error: aviso(campoMonto.value.trim()
+                    ? 'escribe el monto como 150 o 150,50 (hasta 2 decimales).'
+                    : 'escribe el monto de garantía. Si no se cobra nada, escribe 0.'),
+                campo: campoMonto
+            };
+        }
+
+        items.push({
+            detalleId: linea.dataset.detalle || null,
+            producto: elegido.nombre,
+            productoId: elegido.id,
+            imagen: elegido.imagen,
+            unidadesPaquete: porCaja,
+            cantidad: total,
+            monto
+        });
+    }
+
+    return { items };
+}
+
+document.addEventListener('click', evento => {
+    const agregar = evento.target.closest('.agregar-producto');
+    if (agregar) {
+        const lista = document.getElementById(agregar.dataset.lista);
+        if (lista.querySelectorAll('.linea-producto').length >= MAX_PRODUCTOS) return;
+        agregarLineaProducto(lista).querySelector('.lp-producto').focus();
+        return;
+    }
+    const quitar = evento.target.closest('.quitar-producto');
+    if (quitar) {
+        const lista = quitar.closest('.lista-productos');
+        const linea = quitar.closest('.linea-producto');
+        const vecina = linea.previousElementSibling || linea.nextElementSibling;
+        linea.remove();
+        actualizarListaProductos(lista);
+        vecina?.querySelector('.lp-producto').focus();
+    }
+});
+
+document.addEventListener('input', evento => {
+    const linea = evento.target.closest('.linea-producto');
+    if (!linea) return;
+    actualizarLinea(linea);
+    actualizarListaProductos(linea.closest('.lista-productos'));
+});
 
 // Lista guardada al instante (sirve con mala señal) y actualizada en segundo plano
 async function cargarRetornables() {
@@ -769,17 +1113,20 @@ async function cargarRetornables() {
     try {
         retornables = await Datos.productosRetornables();
         pintarRetornables();
-        actualizarProductoElegido();
+        document.querySelectorAll('.linea-producto').forEach(actualizarLinea);
         try { localStorage.setItem(CLAVE_RETORNABLES, JSON.stringify(retornables)); } catch (error) { /* sin espacio */ }
     } catch (error) {
         console.error('No se pudieron cargar los productos retornables:', error);
     }
 }
 
-inputProducto.addEventListener('input', actualizarProductoElegido);
-formGarantia.addEventListener('reset', () => setTimeout(actualizarProductoElegido, 0));
+formGarantia.addEventListener('reset', () => setTimeout(() => {
+    ponerLineas(listaProductosGarantia, []);
+    ponerTelefonos(listaTelefonosGarantia, '');
+}, 0));
 
 cargarRetornables();
+ponerLineas(listaProductosGarantia, []);
 
 // -----------------------------------------------------------------------------
 // Registro
@@ -791,34 +1138,24 @@ formGarantia.addEventListener('submit', async evento => {
 
     if (registrandoGarantia) return;
 
-    const producto = inputProducto.value.trim();
     const garante = inputGarante.value.trim();
-    const celular = inputCelular.value.trim();
-    const { porCaja, cajas, sueltas, total: cantidad } = totalUnidadesFormulario();
-    const monto = leerMonto(inputMonto.value);
+    const telefonos = leerTelefonos(listaTelefonosGarantia);
+    const celular = telefonos.texto || '';
+    const lineas = leerLineas(listaProductosGarantia);
 
-    if (!producto || !garante || !celular) {
-        mostrarMensaje('Completa el producto, el garante y el número de celular.');
+    if (lineas.error) {
+        mostrarMensaje(lineas.error);
+        lineas.campo?.focus();
         return;
     }
 
-    if (!Number.isInteger(cajas) || cajas < 0 || !Number.isInteger(sueltas) || sueltas < 0) {
-        mostrarMensaje('Las cajas y botellas deben ser números enteros, sin negativos.');
-        (porCaja > 1 ? inputCajas : inputCantidad).focus();
+    if (!garante || !celular) {
+        mostrarMensaje(telefonos.error || 'Completa el garante y al menos un número de celular.');
         return;
     }
 
-    if (cantidad < 1) {
-        mostrarMensaje(porCaja > 1 ? 'Indica al menos una caja o una botella.' : 'La cantidad debe ser mayor que cero.');
-        (porCaja > 1 ? inputCajas : inputCantidad).focus();
-        return;
-    }
-
-    if (!Number.isFinite(monto) || monto < 0) {
-        mostrarMensaje(inputMonto.value.trim()
-            ? 'Escribe el monto como 150 o 150,50 (hasta 2 decimales).'
-            : 'Escribe el monto de garantía. Si no se cobra nada, escribe 0.');
-        inputMonto.focus();
+    if (telefonos.error) {
+        mostrarMensaje(telefonos.error);
         return;
     }
 
@@ -829,31 +1166,18 @@ formGarantia.addEventListener('submit', async evento => {
 
     // Si el intento anterior quedó sin confirmar y los datos no cambiaron,
     // se reutiliza el mismo código (y se verifica antes de enviar).
-    // Solo productos registrados; el monto lo escribe la persona en cada garantía
-    const elegido = productoElegido();
-    if (!elegido) {
-        mostrarMensaje(retornables.length
-            ? 'Elige el producto de la lista: solo se aceptan productos registrados como retornables.'
-            : 'No se pudo cargar la lista de productos. Revisa tu conexión y vuelve a abrir Garantías.');
-        inputProducto.focus();
-        return;
-    }
-    const productoId = elegido.id;
-    const firma = JSON.stringify({ producto, productoId, garante, celular, cantidad, monto });
+    const { items } = lineas;
+    const firma = JSON.stringify({ garante, celular, items: items.map(i => [i.productoId, i.cantidad, i.monto]) });
     const reutilizaEnvio = envioPendiente !== null && envioPendiente.firma === firma;
     const codigoGarantia = reutilizaEnvio ? envioPendiente.codigo : generarCodigoGarantia();
+    const nombres = items.map(item => item.producto).join(', ');
 
     const datos = {
         tipo: 'garantia',
         codigoGarantia,
-        producto: elegido.nombre,
-        productoId,
-        unidadesPaquete: porCaja,
-        imagen: elegido.imagen,
         garante,
         celular,
-        cantidad,
-        monto
+        items
     };
 
     registrandoGarantia = true;
@@ -878,20 +1202,16 @@ formGarantia.addEventListener('submit', async evento => {
         limpiarMensaje();
 
         formGarantia.reset();
-        inputCantidad.value = 1;
-        inputCajas.value = 0;
 
         agregarGarantiaLocal(datos);
-        const registrada = garantias.find(
-            g => String(obtenerCampo(g, 'Código garantía', 'codigoGarantia', 'codigo')) === codigoGarantia
-        );
+        const registrada = buscarGrupo(codigoGarantia);
         notaPendiente = registrada ? notaDesdeRegistro(registrada) : null;
 
         mostrarResultado(
             'Garantía registrada',
             recuperado
-                ? `La garantía de "${producto}" ya estaba guardada en el servidor. Código: ${codigoGarantia}.`
-                : `Se registró correctamente la garantía de "${producto}". Código: ${codigoGarantia}.`,
+                ? `La garantía de "${nombres}" ya estaba guardada en el servidor. Código: ${codigoGarantia}.`
+                : `Se registró correctamente la garantía de "${nombres}". Código: ${codigoGarantia}.`,
             'exito'
         );
 
@@ -931,20 +1251,12 @@ window.addEventListener('online', () => {
 // Devolución de garantía
 // -----------------------------------------------------------------------------
 
-// Devolución total o parcial: se pregunta cuántos envases trae (por defecto, todo
-// lo que falta) y se muestra cuánto dinero hay que devolverle al garante.
-const dvCajas = document.getElementById('dvCajas');
-const dvUnidades = document.getElementById('dvUnidades');
-const dvCampoCajas = document.getElementById('dvCampoCajas');
-const dvEtiquetaCajas = document.getElementById('dvEtiquetaCajas');
-const dvEtiquetaUnidades = document.getElementById('dvEtiquetaUnidades');
+// Devolución total o parcial: por cada producto se pregunta cuántos envases trae
+// (por defecto, todo lo que falta) y se muestra cuánto dinero hay que devolver.
+const dvLineas = document.getElementById('dvLineas');
 const dvResumen = document.getElementById('dvResumen');
 const dvError = document.getElementById('dvError');
-let devolucion = null;
-
-function buscarGarantia(codigo) {
-    return garantias.find(g => String(obtenerCampo(g, 'Código garantía', 'codigoGarantia', 'codigo')) === String(codigo));
-}
+let devolucion = null;   // { codigo, grupo, lineas: [línea + { tamano, elemento }] }
 
 // Mismo criterio que la tarjeta: las garantías nuevas cuentan botellas (y cuántas trae
 // una caja); las antiguas se registraron contando cajas o unidades.
@@ -952,41 +1264,71 @@ function textoCantidad(d, n) {
     return cantidadGarantia(n, d.registro, d.porCajaProducto).texto;
 }
 
-function totalDevolucion() {
-    const cajas = devolucion.tamano > 1 ? Number(dvCajas.value || 0) : 0;
-    const sueltas = Number(dvUnidades.value || 0);
-    return { cajas, sueltas, total: cajas * devolucion.tamano + sueltas };
+const tamanoCaja = l => l.registro !== null ? (Number(l.registro) || 1) : 1;
+
+function bloqueDevolucion(l, varios) {
+    const bloque = document.createElement('div');
+    bloque.className = 'dv-linea';
+    const etiquetaUnidades = l.registro === null
+        ? (l.porCajaProducto > 1 ? 'Cajas' : 'Unidades')
+        : (l.tamano > 1 ? 'Botellas sueltas' : 'Unidades');
+    const de = varios ? ` de ${escaparHTML(l.producto)}` : '';
+    bloque.innerHTML = `
+        ${varios ? `<p class="dv-linea-titulo"><strong>${escaparHTML(l.producto)}</strong>
+            <span>Falta ${escaparHTML(textoCantidad(l, l.pendiente))}</span></p>` : ''}
+        <div class="dv-fila">
+            ${l.tamano > 1 ? `<label class="dv-campo">
+                <span>Cajas</span>
+                <input type="number" class="dv-cajas" min="0" step="1" inputmode="numeric" aria-label="Cajas${de}">
+            </label>` : ''}
+            <label class="dv-campo">
+                <span>${etiquetaUnidades}</span>
+                <input type="number" class="dv-unidades" min="0" step="1" inputmode="numeric" aria-label="${etiquetaUnidades}${de}">
+            </label>
+        </div>`;
+    return bloque;
 }
 
-function fijarDevolucion(total) {
-    if (devolucion.tamano > 1) {
-        dvCajas.value = Math.floor(total / devolucion.tamano);
-        dvUnidades.value = total - Math.floor(total / devolucion.tamano) * devolucion.tamano;
-    } else {
-        dvUnidades.value = total;
-    }
+function totalDevolucionLinea(l) {
+    const cajas = l.tamano > 1 ? Number(l.elemento.querySelector('.dv-cajas').value || 0) : 0;
+    const sueltas = Number(l.elemento.querySelector('.dv-unidades').value || 0);
+    return { cajas, sueltas, total: cajas * l.tamano + sueltas };
+}
+
+function fijarDevolucionLinea(l, total) {
+    const cajas = l.tamano > 1 ? Math.floor(total / l.tamano) : 0;
+    if (l.tamano > 1) l.elemento.querySelector('.dv-cajas').value = cajas;
+    l.elemento.querySelector('.dv-unidades').value = total - cajas * l.tamano;
 }
 
 // Dinero a devolver: proporcional; si devuelve todo lo que falta, exactamente el resto
-function montoADevolver(total) {
-    const d = devolucion;
-    if (total === d.pendiente) return Math.max(Math.round((d.monto - d.montoDevuelto) * 100) / 100, 0);
-    return Math.round((d.monto * total / d.cantidad) * 100) / 100;
+function montoADevolver(l, total) {
+    if (!total) return 0;
+    if (total === l.pendiente) return Math.max(Math.round((l.monto - l.montoDevuelto) * 100) / 100, 0);
+    return Math.round((l.monto * total / l.cantidad) * 100) / 100;
+}
+
+function partesDevolucion() {
+    return devolucion.lineas.map(l => ({ l, total: totalDevolucionLinea(l).total }));
 }
 
 function validarDevolucion() {
-    const { cajas, sueltas, total } = totalDevolucion();
-    if (!Number.isInteger(cajas) || cajas < 0 || !Number.isInteger(sueltas) || sueltas < 0) {
-        return 'Escribe números enteros, sin negativos.';
+    const varios = devolucion.lineas.length > 1;
+    let alguno = false;
+    for (const l of devolucion.lineas) {
+        const aviso = texto => varios ? `${l.producto}: ${texto}` : texto.charAt(0).toUpperCase() + texto.slice(1);
+        const { cajas, sueltas, total } = totalDevolucionLinea(l);
+        if (!Number.isInteger(cajas) || cajas < 0 || !Number.isInteger(sueltas) || sueltas < 0) {
+            return aviso('escribe números enteros, sin negativos.');
+        }
+        if (total > l.pendiente) return aviso(`solo falta devolver ${textoCantidad(l, l.pendiente)}.`);
+        if (total > 0) alguno = true;
     }
-    if (total < 1) return 'Indica cuántos envases devuelve.';
-    if (total > devolucion.pendiente) return `Solo falta devolver ${textoCantidad(devolucion, devolucion.pendiente)}.`;
-    return '';
+    return alguno ? '' : 'Indica cuántos envases devuelve.';
 }
 
 function actualizarDevolucion() {
     const error = validarDevolucion();
-    const { total } = totalDevolucion();
     dvError.textContent = error;
     dvError.hidden = !error;
     btnConfirmarDevolucion.disabled = Boolean(error);
@@ -994,78 +1336,80 @@ function actualizarDevolucion() {
         dvResumen.innerHTML = '';
         return;
     }
-    const quedan = devolucion.pendiente - total;
-    const dinero = montoADevolver(total);
+
+    const partes = partesDevolucion();
+    const varios = partes.length > 1;
+    const devuelve = partes.filter(p => p.total > 0);
+    const quedan = partes.filter(p => p.l.pendiente - p.total > 0);
+    const dinero = partes.reduce((suma, p) => suma + montoADevolver(p.l, p.total), 0);
+    const [unica] = partes;
+
     dvResumen.innerHTML = `
-        <div><span>Devuelve</span><strong>${escaparHTML(textoCantidad(devolucion, total))}</strong></div>
-        <div><span>Queda pendiente</span><strong>${quedan ? escaparHTML(textoCantidad(devolucion, quedan)) : 'Nada'}</strong></div>
-        ${devolucion.monto > 0 ? `<div class="dv-dinero"><span>Dinero a devolver</span><strong>${formatearMonto(dinero)}</strong></div>` : ''}`;
-    btnConfirmarDevolucion.innerHTML = quedan
+        <div><span>Devuelve</span><strong>${varios
+            ? escaparHTML(plural(devuelve.length, 'producto', 'productos'))
+            : escaparHTML(textoCantidad(unica.l, unica.total))}</strong></div>
+        <div><span>Queda pendiente</span><strong>${!quedan.length ? 'Nada' : varios
+            ? escaparHTML(plural(quedan.length, 'producto', 'productos'))
+            : escaparHTML(textoCantidad(unica.l, unica.l.pendiente - unica.total))}</strong></div>
+        ${devolucion.grupo.monto > 0 ? `<div class="dv-dinero"><span>Dinero a devolver</span><strong>${formatearMonto(dinero)}</strong></div>` : ''}`;
+    btnConfirmarDevolucion.innerHTML = quedan.length
         ? `${icono('partes')} Devolver una parte`
         : `${icono('devolver')} Confirmar devolución`;
 }
 
-function mostrarConfirmacionDevolucion(codigo, producto, boton) {
-    const garantia = buscarGarantia(codigo);
-    if (!garantia) return;
-    const cantidad = Number(obtenerCampo(garantia, 'Cantidad', 'cantidad')) || 0;
-    const devuelto = Number(garantia.Devuelto) || 0;
-    const registro = garantia.UnidadesCajaRegistro ?? null;
-    const porCajaProducto = Number(obtenerCampo(garantia, 'UnidadesPaquete')) || 1;
-    const tamano = registro !== null ? (Number(registro) || 1) : 1;
+function mostrarConfirmacionDevolucion(codigo, boton) {
+    const grupo = buscarGrupo(codigo);
+    if (!grupo) return;
+    const pendientes = grupo.lineas.filter(l => l.pendiente > 0).map(l => ({ ...l, tamano: tamanoCaja(l) }));
+    if (!pendientes.length) return;
+    const varios = pendientes.length > 1;
 
-    devolucion = {
-        codigo, producto, garantia, registro, porCajaProducto, tamano, cantidad, devuelto,
-        pendiente: Math.max(cantidad - devuelto, 0),
-        monto: Number(obtenerCampo(garantia, 'Monto garantía', 'monto')) || 0,
-        montoDevuelto: Number(garantia.MontoDevuelto) || 0
-    };
-    garantiaPendienteDevolucion = { codigo, producto };
+    dvLineas.innerHTML = '';
+    pendientes.forEach(l => {
+        l.elemento = bloqueDevolucion(l, varios);
+        dvLineas.appendChild(l.elemento);
+        fijarDevolucionLinea(l, l.pendiente);
+    });
+
+    devolucion = { codigo, grupo, lineas: pendientes };
+    garantiaPendienteDevolucion = { codigo };
     botonDevolucionPendiente = boton;
 
-    dvCampoCajas.hidden = tamano <= 1;
-    dvEtiquetaCajas.textContent = 'Cajas';
-    dvEtiquetaUnidades.textContent = registro === null
-        ? (porCajaProducto > 1 ? 'Cajas' : 'Unidades')
-        : (tamano > 1 ? 'Botellas sueltas' : 'Unidades');
-    fijarDevolucion(devolucion.pendiente);
-
+    const garante = grupo.garante || 'Sin garante';
     tituloConfirmacion.textContent = 'Registrar devolución';
-    mensajeConfirmacion.textContent =
-        `${producto} · ${obtenerCampo(garantia, 'Garante', 'garante') || 'Sin garante'}. ` +
-        `Falta devolver ${textoCantidad(devolucion, devolucion.pendiente)}. ¿Cuánto trae ahora?`;
+    mensajeConfirmacion.textContent = varios
+        ? `${plural(grupo.lineas.length, 'producto', 'productos')} · ${garante}. ¿Cuánto trae ahora de cada uno?`
+        : `${pendientes[0].producto} · ${garante}. Falta devolver ${textoCantidad(pendientes[0], pendientes[0].pendiente)}. ¿Cuánto trae ahora?`;
     actualizarDevolucion();
     modalConfirmacion.show();
 }
 
-[dvCajas, dvUnidades].forEach(campo => campo.addEventListener('input', actualizarDevolucion));
+dvLineas.addEventListener('input', actualizarDevolucion);
 document.getElementById('dvTodo').addEventListener('click', () => {
     if (!devolucion) return;
-    fijarDevolucion(devolucion.pendiente);
+    devolucion.lineas.forEach(l => fijarDevolucionLinea(l, l.pendiente));
     actualizarDevolucion();
 });
 elementoModalConfirmacion.addEventListener('shown.bs.modal', () => {
-    (devolucion && devolucion.tamano > 1 ? dvCajas : dvUnidades).focus();
+    dvLineas.querySelector('input')?.focus();
 });
 
 listaGarantias.addEventListener('click', evento => {
     const boton = evento.target.closest('.btn-devolver');
     if (!boton) return;
 
-    mostrarConfirmacionDevolucion(
-        boton.dataset.codigo,
-        boton.dataset.producto,
-        boton
-    );
+    mostrarConfirmacionDevolucion(boton.dataset.codigo, boton);
 });
 
 btnConfirmarDevolucion.addEventListener('click', async () => {
     if (!devolucion || btnConfirmarDevolucion.disabled || validarDevolucion()) return;
 
-    const { codigo, producto, pendiente } = devolucion;
-    const { total } = totalDevolucion();
-    const dinero = montoADevolver(total);
     const datosDevolucion = devolucion;
+    const { codigo, grupo } = datosDevolucion;
+    const partes = partesDevolucion();
+    const dinero = partes.reduce((suma, p) => suma + montoADevolver(p.l, p.total), 0);
+    const quedan = partes.filter(p => p.l.pendiente - p.total > 0);
+    const nombre = grupo.lineas.length === 1 ? grupo.lineas[0].producto : plural(grupo.lineas.length, 'producto', 'productos');
 
     btnConfirmarDevolucion.disabled = true;
     btnConfirmarDevolucion.innerHTML =
@@ -1079,37 +1423,43 @@ btnConfirmarDevolucion.addEventListener('click', async () => {
         // Se envía lo que falta según la app: si la devolución ya se registró en un
         // intento anterior (señal débil), el servidor no la repite.
         const resultado = await enviarPostConReintentos({
-            tipo: 'devolverParcial',
+            tipo: 'devolverItems',
             codigoGarantia: codigo,
-            cantidad: total,
-            pendiente
+            unaLinea: grupo.lineas.length === 1,
+            items: partes.map(p => ({ detalle_id: p.l.detalleId, cantidad: p.total, pendiente: p.l.pendiente }))
         }, intento => {
             btnConfirmarDevolucion.innerHTML =
                 `<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Reintentando (${intento}/${MAX_INTENTOS_ESCRITURA})...`;
         });
 
-        const registro = buscarGarantia(codigo);
-        const quedan = pendiente - total;
-        if (registro && !resultado.existente) {
-            registro.Devuelto = (Number(registro.Devuelto) || 0) + total;
-            registro.MontoDevuelto = (Number(registro.MontoDevuelto) || 0) + Number(resultado.monto_devuelto ?? dinero);
-            if (!quedan) {
-                registro.Estado = 'Devuelto';
-                if ('estado' in registro) registro.estado = 'Devuelto';
+        if (!resultado.existente) {
+            partes.forEach(p => {
+                if (!p.total) return;
+                p.l.fila.Devuelto = (Number(p.l.fila.Devuelto) || 0) + p.total;
+                p.l.fila.MontoDevuelto = (Number(p.l.fila.MontoDevuelto) || 0) + montoADevolver(p.l, p.total);
+            });
+            if (!quedan.length) {
+                garantias.filter(fila => codigoDe(fila) === codigo).forEach(fila => {
+                    fila.Estado = 'Devuelto';
+                    if ('estado' in fila) fila.estado = 'Devuelto';
+                });
             }
         }
         actualizarContadores();
         renderizarGarantias();
 
-        const devolverDinero = datosDevolucion.monto > 0
+        const devolverDinero = grupo.monto > 0
             ? ` Devuelve ${formatearMonto(resultado.monto_devuelto ?? dinero)} al garante.` : '';
+        const [unica] = partes;
         mostrarResultadoTrasCerrarConfirmacion(
-            resultado.existente ? 'Ya estaba registrada' : (quedan ? 'Devolución parcial registrada' : 'Devolución registrada'),
+            resultado.existente ? 'Ya estaba registrada' : (quedan.length ? 'Devolución parcial registrada' : 'Devolución registrada'),
             resultado.existente
-                ? `Esta devolución de "${producto}" ya se había registrado. La lista se actualizará.`
-                : quedan
-                    ? `Se registró la devolución de ${textoCantidad(datosDevolucion, total)} de "${producto}". Falta devolver ${textoCantidad(datosDevolucion, quedan)}.${devolverDinero}`
-                    : `La garantía de "${producto}" quedó devuelta por completo.${devolverDinero}`,
+                ? `Esta devolución de "${nombre}" ya se había registrado. La lista se actualizará.`
+                : !quedan.length
+                    ? `La garantía de "${nombre}" quedó devuelta por completo.${devolverDinero}`
+                    : partes.length === 1
+                        ? `Se registró la devolución de ${textoCantidad(unica.l, unica.total)} de "${unica.l.producto}". Falta devolver ${textoCantidad(unica.l, unica.l.pendiente - unica.total)}.${devolverDinero}`
+                        : `Se registró la devolución. Aún faltan envases de ${plural(quedan.length, 'producto', 'productos')}.${devolverDinero}`,
             'exito'
         );
 
@@ -1144,10 +1494,8 @@ btnVerNotaGarantia.addEventListener('click', () => {
 document.addEventListener('click', evento => {
     const boton = evento.target.closest('.btn-nota-garantia');
     if (!boton) return;
-    const garantia = garantias.find(
-        g => String(obtenerCampo(g, 'Código garantía', 'codigoGarantia', 'codigo')) === boton.dataset.nota
-    );
-    if (garantia) abrirNotaGarantia(notaDesdeRegistro(garantia));
+    const grupo = buscarGrupo(boton.dataset.nota);
+    if (grupo) abrirNotaGarantia(notaDesdeRegistro(grupo));
 });
 
 // Acciones de la pantalla vacía
@@ -1160,7 +1508,7 @@ listaGarantias.addEventListener('click', evento => {
         inputBuscarGarantia.focus();
     } else {
         formGarantia.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        inputProducto.focus({ preventScroll: true });
+        listaProductosGarantia.querySelector('.lp-producto')?.focus({ preventScroll: true });
     }
 });
 
@@ -1197,70 +1545,30 @@ btnLimpiarBusqueda.addEventListener('click', () => {
 
 const dialogoEditar = document.getElementById('dialogoEditarGarantia');
 const formEditar = document.getElementById('formEditarGarantia');
-const eProducto = document.getElementById('eProducto');
 const eGarante = document.getElementById('eGarante');
-const eCelular = document.getElementById('eCelular');
-const eCajas = document.getElementById('eCajas');
-const eUnidades = document.getElementById('eUnidades');
-const eMonto = document.getElementById('eMonto');
+const listaProductosEditar = document.getElementById('productosEditar');
 const eError = document.getElementById('eError');
 const btnGuardarEdicion = document.getElementById('btnGuardarEdicion');
-let codigoEnEdicion = null;
+let grupoEnEdicion = null;
 let guardandoEdicion = false;
 
-function porCajaEdicion() {
-    const elegido = buscarRetornable(eProducto.value);
-    return elegido ? Number(elegido.unidadesPaquete) || 1 : 1;
-}
-
-function totalEdicion() {
-    const porCaja = porCajaEdicion();
-    const cajas = porCaja > 1 ? Number(eCajas.value || 0) : 0;
-    const sueltas = Number(eUnidades.value || 0);
-    return { porCaja, cajas, sueltas, total: cajas * porCaja + sueltas };
-}
-
-function actualizarEdicion() {
-    const { porCaja, cajas, total } = totalEdicion();
-    const porCajas = porCaja > 1;
-    document.getElementById('eCampoCajas').hidden = !porCajas;
-    document.getElementById('eEtiquetaCajas').textContent = porCajas ? `Cajas (de ${porCaja} botellas)` : 'Cajas';
-    document.getElementById('eEtiquetaUnidades').textContent = porCajas ? 'Botellas sueltas' : 'Unidades';
-    document.getElementById('eTotal').textContent = porCajas && cajas > 0
-        ? `Total: ${plural(total, 'botella', 'botellas')} (${describirCantidad(total, porCaja)})`
-        : '';
-}
-
 function abrirEdicion(codigo) {
-    const garantia = garantias.find(g => String(obtenerCampo(g, 'Código garantía', 'codigoGarantia', 'codigo')) === String(codigo));
-    if (!garantia) return;
+    const grupo = buscarGrupo(codigo);
+    if (!grupo) return;
 
-    const producto = obtenerCampo(garantia, 'Producto', 'producto');
-    const cantidad = Number(obtenerCampo(garantia, 'Cantidad', 'cantidad')) || 0;
-    const registro = garantia.UnidadesCajaRegistro ?? null;
-    const porCajaProducto = Number(obtenerCampo(garantia, 'UnidadesPaquete')) || 1;
-
-    // Total en botellas: las garantías antiguas (sin dato guardado) se contaron en cajas
-    const botellas = registro !== null ? cantidad : (porCajaProducto > 1 ? cantidad * porCajaProducto : cantidad);
-
-    codigoEnEdicion = codigo;
+    grupoEnEdicion = grupo;
     document.getElementById('codigoEditarGarantia').textContent = `Código ${codigo}`;
-    eProducto.value = producto;
-    eGarante.value = obtenerCampo(garantia, 'Garante', 'garante');
-    eCelular.value = obtenerCampo(garantia, 'Celular', 'celular');
-    eMonto.value = montoComoTexto(obtenerCampo(garantia, 'Monto garantía', 'monto'));
-
-    const porCaja = porCajaEdicion();
-    if (porCaja > 1) {
-        eCajas.value = Math.floor(botellas / porCaja);
-        eUnidades.value = botellas - Math.floor(botellas / porCaja) * porCaja;
-    } else {
-        eCajas.value = 0;
-        eUnidades.value = botellas;
-    }
+    eGarante.value = grupo.garante;
+    ponerTelefonos(listaTelefonosEditar, grupo.celular);
+    ponerLineas(listaProductosEditar, grupo.lineas.map(l => ({
+        detalleId: l.detalleId,
+        producto: l.producto,
+        monto: l.monto,
+        // Total en botellas: las garantías antiguas (sin dato guardado) se contaron en cajas
+        botellas: l.registro !== null ? l.cantidad : (l.porCajaProducto > 1 ? l.cantidad * l.porCajaProducto : l.cantidad)
+    })));
 
     eError.hidden = true;
-    actualizarEdicion();
     dialogoEditar.showModal();
 }
 
@@ -1271,34 +1579,50 @@ function errorEdicion(texto) {
 
 async function guardarEdicion(evento) {
     evento.preventDefault();
-    if (guardandoEdicion) return;
+    if (guardandoEdicion || !grupoEnEdicion) return;
 
-    const elegido = buscarRetornable(eProducto.value);
-    const { cajas, sueltas, total } = totalEdicion();
-    const monto = leerMonto(eMonto.value);
-
-    if (!elegido) return errorEdicion('Elige el producto de la lista: solo se aceptan productos registrados como retornables.');
-    if (!eGarante.value.trim()) return errorEdicion('Escribe el nombre del garante.');
-    if (!Number.isInteger(cajas) || cajas < 0 || !Number.isInteger(sueltas) || sueltas < 0) {
-        return errorEdicion('Las cajas y botellas deben ser números enteros, sin negativos.');
+    const garante = eGarante.value.trim();
+    if (!garante) return errorEdicion('Escribe el nombre del garante.');
+    const telefonos = leerTelefonos(listaTelefonosEditar);
+    if (telefonos.error) return errorEdicion(telefonos.error);
+    const lineas = leerLineas(listaProductosEditar);
+    if (lineas.error) {
+        lineas.campo?.focus();
+        return errorEdicion(lineas.error);
     }
-    if (total < 1) return errorEdicion('Indica al menos una caja o una botella.');
-    if (!Number.isFinite(monto) || monto < 0) return errorEdicion('Escribe el monto como 150 o 150,50 (puede ser 0).');
 
+    const { codigo } = grupoEnEdicion;
     guardandoEdicion = true;
     btnGuardarEdicion.disabled = true;
     btnGuardarEdicion.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Guardando...';
 
     try {
-        await Datos.editarGarantia(codigoEnEdicion, {
-            producto_id: elegido.id,
-            garante: eGarante.value.trim(),
-            celular: eCelular.value.trim(),
-            cantidad: total,
-            monto
-        });
+        if (grupoEnEdicion.lineas.every(l => l.detalleId)) {
+            await Datos.editarGarantiaItems(codigo, {
+                garante,
+                celular: telefonos.texto,
+                items: lineas.items.map(item => ({
+                    detalle_id: item.detalleId,
+                    producto_id: item.productoId,
+                    cantidad: item.cantidad,
+                    monto: item.monto
+                }))
+            });
+        } else if (grupoEnEdicion.lineas.length === 1 && lineas.items.length === 1) {
+            // Base sin db/garantias_varios_productos.sql: edición de un solo producto
+            const [item] = lineas.items;
+            await Datos.editarGarantia(codigo, {
+                producto_id: item.productoId,
+                garante,
+                celular: telefonos.texto,
+                cantidad: item.cantidad,
+                monto: item.monto
+            });
+        } else {
+            throw new Datos.ErrorDatos('Para guardar varios productos falta ejecutar db/garantias_varios_productos.sql en Supabase.');
+        }
         dialogoEditar.close();
-        mostrarResultado('Garantía actualizada', `Se guardaron los cambios de la garantía ${codigoEnEdicion}.`, 'exito');
+        mostrarResultado('Garantía actualizada', `Se guardaron los cambios de la garantía ${codigo}.`, 'exito');
         recargarPaginaAlCerrar = true;
     } catch (error) {
         console.error('Error al editar la garantía:', error);
@@ -1315,7 +1639,6 @@ listaGarantias.addEventListener('click', evento => {
     if (boton) abrirEdicion(boton.dataset.editar);
 });
 
-[eProducto, eCajas, eUnidades].forEach(campo => campo.addEventListener('input', actualizarEdicion));
 formEditar.addEventListener('submit', guardarEdicion);
 dialogoEditar.addEventListener('click', evento => {
     if (evento.target.closest('[data-cerrar]') && !guardandoEdicion) dialogoEditar.close();

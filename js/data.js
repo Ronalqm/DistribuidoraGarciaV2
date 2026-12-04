@@ -807,7 +807,9 @@
         // Devoluciones parciales (db/garantias.sql): envases y dinero ya devueltos
         'Devuelto': num(r.cantidad_devuelta),
         'MontoDevuelto': num(r.monto_devuelto),
-        'EstadoDetalle': r.estado_detalle || ''
+        'EstadoDetalle': r.estado_detalle || '',
+        // Id de la línea (db/garantias_varios_productos.sql): una garantía puede tener varios productos
+        'DetalleId': r.detalle_id || null
     });
 
     // Solo las garantías por devolver (la vista Garantías no muestra las devueltas)
@@ -860,7 +862,10 @@
         const { data, error } = await conTimeout(db().rpc('registrar_garantia', {
             // Con producto_id la base usa ese producto exacto. El monto es el que
             // escribió la persona: no se toma de la ficha del producto.
-            p_items: [{ producto: d.producto, producto_id: d.productoId || null, cantidad: d.cantidad, monto: d.monto }],
+            // d.items: uno o más productos [{ producto, productoId, cantidad, monto }]
+            p_items: (d.items || [d]).map(it => ({
+                producto: it.producto, producto_id: it.productoId || null, cantidad: it.cantidad, monto: it.monto
+            })),
             p_nombre: d.garante,
             p_celular: d.celular || null,
             p_codigo: d.codigoGarantia
@@ -899,6 +904,42 @@
         return { success: true, ...data };
     }
 
+    // Sin db/garantias_varios_productos.sql en Supabase, la función no existe
+    const faltaSqlVarios = error => /_items/.test(String(error.message || '')) &&
+        /schema cache|does not exist|could not find/i.test(String(error.message || ''));
+
+    // Devuelve por producto: items [{ detalle_id, cantidad, pendiente }]. Con un
+    // pendiente que ya no coincide, el servidor no repite la devolución (reintentos).
+    async function devolverGarantiaItems(codigo, items) {
+        const { data, error } = await conTimeout(db().rpc('devolver_garantia_items', {
+            p_codigo: codigo, p_items: items
+        }), 20000);
+        if (error) {
+            if (esErrorDeRed(error)) lanzarSiError(error);
+            if (faltaSqlVarios(error)) {
+                return { success: false, faltaSql: true, mensaje: 'Falta actualizar la base de datos: ejecuta db/garantias_varios_productos.sql en Supabase.' };
+            }
+            return { success: false, mensaje: limpiarMensaje(error) };
+        }
+        return { success: true, ...data };
+    }
+
+    // Corrige garante, celulares y productos de una garantía pendiente (solo administrador).
+    // datos: { garante, celular, items: [{ detalle_id?, producto_id, cantidad, monto }] }
+    async function editarGarantiaItems(codigo, datos) {
+        const { data, error } = await conTimeout(db().rpc('editar_garantia_items', {
+            p_codigo: codigo, p_datos: datos
+        }), 20000);
+        if (error) {
+            if (esErrorDeRed(error)) lanzarSiError(error);
+            if (faltaSqlVarios(error)) {
+                throw new ErrorDatos('Falta actualizar la base de datos: ejecuta db/garantias_varios_productos.sql en Supabase.');
+            }
+            throw new ErrorDatos(limpiarMensaje(error));
+        }
+        return data;
+    }
+
     async function devolverGarantia(codigo) {
         const { data, error } = await conTimeout(db().rpc('devolver_garantia_codigo', { p_codigo: codigo }), 20000);
         if (error) {
@@ -920,6 +961,7 @@
         anularVenta, anularLineaVenta, editarLineaVenta, moverVenta,
         esGestor, registrarCompra, compraExiste, compras, comprasDelMes, proveedores, productosCompra, ingresarCompra, anularCompra,
         registrarPrestamo, prestamoExiste, prestamos, resolverPrestamo, cobrarPrestamo, devolverPrestamo, anularPrestamo,
-        garantias, garantiasPendientes, garantiasPorFecha, productosRetornables, registrarGarantia, garantiaExiste, editarGarantia, devolverGarantia, devolverGarantiaParcial
+        garantias, garantiasPendientes, garantiasPorFecha, productosRetornables, registrarGarantia, garantiaExiste, editarGarantia, devolverGarantia, devolverGarantiaParcial,
+        devolverGarantiaItems, editarGarantiaItems
     };
 })();

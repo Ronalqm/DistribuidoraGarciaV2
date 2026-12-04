@@ -123,7 +123,15 @@ function renderVenta() {
         </footer>`;
 }
 
+// Productos de la garantía: nota.items (uno o más); las notas antiguas traen un solo producto
+function itemsGarantia() {
+    return Array.isArray(nota.items) && nota.items.length
+        ? nota.items
+        : [{ producto: nota.producto, cantidadTexto: nota.cantidadTexto, monto: nota.monto }];
+}
+
 function renderGarantia() {
+    const items = itemsGarantia();
     ticket.innerHTML = `
         ${cabeceraTicket('Nota de garantía')}
         <div class="t-datos">
@@ -134,15 +142,17 @@ function renderGarantia() {
         </div>
         <div class="t-separador"></div>
         <div class="t-columnas"><span>Envase prestado</span><span>Garantía</span></div>
-        <ol class="t-items">
+        <ol class="t-items">${items.map(item => `
             <li>
-                <div class="t-nombre">${escaparHTML(nota.producto)}</div>
+                <div class="t-nombre">${escaparHTML(item.producto)}</div>
                 <div class="t-linea">
-                    <span>${escaparHTML(nota.cantidadTexto || '')}</span>
-                    <span>${bs(nota.monto)}</span>
+                    <span>${escaparHTML(item.cantidadTexto || '')}</span>
+                    <span>${bs(item.monto)}</span>
                 </div>
-            </li>
+            </li>`).join('')}
         </ol>
+        ${items.length > 1 ? `<div class="t-separador"></div>
+        <div class="t-resumen"><span>Productos: ${items.length}</span><span></span></div>` : ''}
         <div class="t-total"><span>GARANTÍA</span><span>${bs(nota.monto)}</span></div>
         <div class="t-separador"></div>
         <footer class="t-pie">
@@ -275,7 +285,7 @@ function textoWhatsapp() {
             `*Código:* ${nota.codigo}`,
             `*Fecha:* ${fechaCorta(nota.fecha)}`,
             `*Garante:* ${nota.garante || '—'}`, '',
-            `• ${nota.producto}: ${nota.cantidadTexto || ''}`, '',
+            ...itemsGarantia().map(item => `• ${item.producto}: ${item.cantidadTexto || ''}${itemsGarantia().length > 1 ? ` (${bs(item.monto)})` : ''}`), '',
             `*GARANTÍA:* ${bs(nota.monto)}`, '',
             'Devuelva los envases para recuperar su garantía.');
     } else {
@@ -326,7 +336,9 @@ btnWhatsapp.addEventListener('click', async () => {
         }
     }
 
-    const sugerido = ES_GARANTIA || ES_PRESTAMO ? telefonoWhatsapp(nota.celular) : '';
+    // Con varios números ("70000000, 71111111") se sugiere el primero
+    const primerCelular = String(nota.celular || '').split(/[,;/]/)[0];
+    const sugerido = ES_GARANTIA || ES_PRESTAMO ? telefonoWhatsapp(primerCelular) : '';
     const telefono = prompt('Número de WhatsApp (ej: 59171234567):', sugerido);
     if (!telefono) return;
     window.open(`https://wa.me/${telefonoWhatsapp(telefono)}?text=${textoWhatsapp()}`, '_blank');

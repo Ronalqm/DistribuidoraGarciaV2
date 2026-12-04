@@ -61,7 +61,7 @@ Si la tienda nueva también es de Bolivia, moneda, prefijo y zona horaria quedan
 | Reporte del día | `reportes.html` | `js/reportes.js` | (en el HTML) | `correcciones_ventas.sql`, `mover_venta.sql`, `cliente_venta.sql` |
 | Reporte mensual | `dashboard.html` | `js/dashboard.js` | `css/reporte_mensual.css` | `reporte_mensual.sql` |
 | Historial y notas | `historial.html` | `js/historial.js` | (en el HTML) | `cliente_venta.sql` |
-| Garantías | `garantias.html` | `js/garantias.js` | `css/garantias.css` | `garantias.sql` |
+| Garantías | `garantias.html` | `js/garantias.js` | `css/garantias.css` | `garantias.sql`, `garantias_telefonos.sql`, `garantias_varios_productos.sql` |
 | Préstamos | `prestamos.html` | `js/prestamos.js` | `css/garantias.css` + `css/prestamos.css` | `prestamos.sql` |
 | Compras | `compras.html` | `js/compras.js` | `garantias.css` + `prestamos.css` + `compras.css` | `compras.sql` |
 | Nota 80 mm (venta / garantía / préstamo) | `nota.html` | `js/nota.js` + `js/pdf.js` | `css/nota.css` | — |
@@ -91,6 +91,8 @@ Si la tienda nueva también es de Bolivia, moneda, prefijo y zona horaria quedan
    | 10 | `db/pos_rapido.sql` | Más vendidos y aviso de agarre en el POS |
    | 11 | `db/reporte_mensual.sql` | Reporte mensual, meta mensual |
    | 12 | `db/permisos_tablas.sql` | **Obligatorio en proyectos nuevos de Supabase**: ya no dan permisos de tablas por defecto a `authenticated` (La Clave sí los tenía). Sin esto el login falla con "No tienes permiso para esta operación". Repetir si se agrega una tabla |
+   | 13 | `db/garantias_telefonos.sql` | Garantías con **uno o más celulares**: amplía `garantias.celular` y `clientes.celular` a 200 (rehace `v_garantias_app` y `v_garantias_pendientes` iguales). La app guarda los números en ese campo separados por coma ("70000000, 71111111"); las funciones no cambian. Hasta 5 números (`MAX_TELEFONOS` en `js/garantias.js`) |
+   | 14 | `db/garantias_varios_productos.sql` | Garantías con **uno o más productos** (hasta 10, `MAX_PRODUCTOS`): columna `detalle_garantias.anulado` (un producto quitado al editar queda anulado con `cantidad_devuelta = cantidad`, porque sus movimientos no se borran), `v_garantias_app` sin anulados y con `detalle_id`, `devolver_garantia_items` (devolver por producto, idempotente por `pendiente`) y `editar_garantia_items` (admin; agrega/corrige/quita productos). Sin este SQL la app sigue funcionando con garantías de un producto |
 
    El archivo #1 tiene el nombre "la_clave" pero sirve para cualquier tienda (se puede renombrar; su cabecera dice "DISTRIBUIDORA LA CLAVE").
 4. **Administrador** (reemplazar el correo), en el SQL Editor:

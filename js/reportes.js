@@ -491,7 +491,10 @@ function renderGarantias(garantiasDelDia, fechaVisible) {
         0
     );
 
-    totalGarantias.textContent = formatearNumero(garantiasDelDia.length);
+    // Una garantía puede traer varios productos (una fila por producto): se cuentan códigos
+    const codigos = new Set(garantiasDelDia.map(garantia =>
+        String(obtenerCampo(garantia, 'Código garantía', 'codigoGarantia', 'codigo'))));
+    totalGarantias.textContent = formatearNumero(codigos.size);
     cantidadGarantias.textContent = formatearNumero(unidades);
     montoGarantias.textContent = formatearBs(monto);
 

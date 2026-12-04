@@ -1,4 +1,4 @@
-const CACHE_NAME = 'distribuidora-garcia-v3.2.5';
+const CACHE_NAME = 'distribuidora-garcia-v3.2.8';
 
 // Toda la app se guarda al instalar: así ninguna pantalla depende de la señal.
 // Si se agrega un archivo nuevo a la app, hay que sumarlo aquí.

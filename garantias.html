@@ -53,13 +53,17 @@
 
             <form id="formGarantia">
                 <div class="form-grid">
-                    <div class="campo campo-producto">
-                        <label for="inputProducto">Producto</label>
-                        <input type="text" id="inputProducto" name="producto"
-                               placeholder="Busca el producto" maxlength="200"
-                               list="listaRetornables" autocomplete="off" required>
+                    <!-- Uno o más productos: cada línea con su cantidad y su monto -->
+                    <div class="campo campo-productos">
+                        <span class="etiqueta-productos">Productos</span>
+                        <div class="lista-productos" id="productosGarantia"></div>
+                        <div class="productos-pie">
+                            <button type="button" class="boton boton-info boton-chico agregar-producto" data-lista="productosGarantia">
+                                <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar otro producto
+                            </button>
+                            <p class="total-productos" data-total="productosGarantia" aria-live="polite"></p>
+                        </div>
                         <datalist id="listaRetornables"></datalist>
-                        <p class="ayuda-campo" id="ayudaProducto">Elige un producto retornable de la lista.</p>
                     </div>
 
                     <div class="campo">
@@ -68,34 +72,18 @@
                                placeholder="Nombre completo" maxlength="150" required>
                     </div>
 
-                    <div class="campo">
+                    <div class="campo campo-telefonos">
                         <label for="inputCelular">Número de celular</label>
-                        <input type="tel" id="inputCelular" name="celular"
-                               placeholder="Ej. 70000000" maxlength="20"
-                               inputmode="tel" required>
-                    </div>
-
-                    <div class="campo" id="campoCajas" hidden>
-                        <label for="inputCajas" id="etiquetaCajas">Cajas</label>
-                        <input type="number" id="inputCajas" name="cajas"
-                               min="0" step="1" value="0" inputmode="numeric">
-                    </div>
-
-                    <div class="campo">
-                        <label for="inputCantidad" id="etiquetaUnidades">Unidades</label>
-                        <input type="number" id="inputCantidad" name="cantidad"
-                               min="0" step="1" value="1" inputmode="numeric" required>
-                        <p class="ayuda-campo" id="totalUnidades"></p>
-                    </div>
-
-                    <div class="campo">
-                        <label for="inputMonto">Monto de garantía (Bs)</label>
-                        <div class="entrada-monto">
-                            <span>Bs</span>
-                            <input type="text" id="inputMonto" name="monto" class="campo-monto"
-                                   inputmode="decimal" autocomplete="off" placeholder="0,00">
+                        <div class="lista-telefonos" id="telefonosGarantia">
+                            <input type="tel" id="inputCelular" name="celular"
+                                   placeholder="Ej. 70000000" maxlength="20"
+                                   inputmode="tel" autocomplete="off" required>
                         </div>
+                        <button type="button" class="boton boton-info boton-chico agregar-telefono" data-lista="telefonosGarantia">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar otro número
+                        </button>
                     </div>
+
                 </div>
 
                 <div class="acciones-formulario">
@@ -202,16 +190,8 @@
                     <p id="mensajeConfirmacion">¿Cuántos envases devuelve?</p>
                     <!-- Cantidad que devuelve ahora: por defecto, todo lo que falta -->
                     <div class="devolucion-campos" id="devolucionCampos">
-                        <div class="dv-fila">
-                            <label class="dv-campo" id="dvCampoCajas">
-                                <span id="dvEtiquetaCajas">Cajas</span>
-                                <input type="number" id="dvCajas" min="0" step="1" inputmode="numeric">
-                            </label>
-                            <label class="dv-campo" id="dvCampoUnidades">
-                                <span id="dvEtiquetaUnidades">Botellas</span>
-                                <input type="number" id="dvUnidades" min="0" step="1" inputmode="numeric">
-                            </label>
-                        </div>
+                        <!-- Una línea por producto que aún falta devolver (la arma garantias.js) -->
+                        <div class="dv-lineas" id="dvLineas"></div>
                         <button type="button" class="boton boton-chico boton-neutro" id="dvTodo">
                             <i class="bi bi-check2-all" aria-hidden="true"></i> Todo lo que falta
                         </button>
@@ -244,35 +224,26 @@
 
             <div class="dg-cuerpo">
                 <div class="campo">
-                    <label for="eProducto">Producto</label>
-                    <input type="text" id="eProducto" list="listaRetornables" autocomplete="off" maxlength="200">
+                    <label for="eGarante">Nombre del garante</label>
+                    <input type="text" id="eGarante" maxlength="150">
                 </div>
-                <div class="dg-fila">
-                    <div class="campo">
-                        <label for="eGarante">Nombre del garante</label>
-                        <input type="text" id="eGarante" maxlength="150">
+                <div class="campo campo-telefonos">
+                    <label for="eCelular">Número de celular</label>
+                    <div class="lista-telefonos" id="telefonosEditar">
+                        <input type="tel" id="eCelular" maxlength="20" inputmode="tel" autocomplete="off">
                     </div>
-                    <div class="campo">
-                        <label for="eCelular">Número de celular</label>
-                        <input type="tel" id="eCelular" maxlength="20" inputmode="tel">
-                    </div>
+                    <button type="button" class="boton boton-info boton-chico agregar-telefono" data-lista="telefonosEditar">
+                        <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar otro número
+                    </button>
                 </div>
-                <div class="dg-fila">
-                    <div class="campo" id="eCampoCajas" hidden>
-                        <label for="eCajas" id="eEtiquetaCajas">Cajas</label>
-                        <input type="number" id="eCajas" min="0" step="1" inputmode="numeric">
-                    </div>
-                    <div class="campo">
-                        <label for="eUnidades" id="eEtiquetaUnidades">Unidades</label>
-                        <input type="number" id="eUnidades" min="0" step="1" inputmode="numeric">
-                    </div>
-                </div>
-                <p class="ayuda-campo" id="eTotal"></p>
-                <div class="campo">
-                    <label for="eMonto">Monto de garantía (Bs)</label>
-                    <div class="entrada-monto">
-                        <span>Bs</span>
-                        <input type="text" id="eMonto" class="campo-monto" inputmode="decimal" autocomplete="off" placeholder="0,00">
+                <div class="campo campo-productos">
+                    <span class="etiqueta-productos">Productos</span>
+                    <div class="lista-productos" id="productosEditar"></div>
+                    <div class="productos-pie">
+                        <button type="button" class="boton boton-info boton-chico agregar-producto" data-lista="productosEditar">
+                            <i class="bi bi-plus-lg" aria-hidden="true"></i> Agregar otro producto
+                        </button>
+                        <p class="total-productos" data-total="productosEditar" aria-live="polite"></p>
                     </div>
                 </div>
                 <div class="mensaje error" id="eError" role="alert" hidden></div>
